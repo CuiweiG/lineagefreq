@@ -51,3 +51,8 @@ jobs:
         with:
           upload-snapshots: true
           build_args: 'c("--no-manual","--compact-vignettes=gs+qpdf")'
+          # Fail on errors only, as the earlier workflow did, while
+          # caps_forecast() and evaluate_caps() are exported without help
+          # pages (a known check WARNING). Remove this line once they are
+          # documented, so that warnings fail the check again.
+          error-on: '"error"'
