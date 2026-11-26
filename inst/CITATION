@@ -1,8 +1,34 @@
+## The year and version follow the installed release: CRAN sets
+## Date/Publication and R CMD build sets Packaged.
+year <- substr(c(meta$`Date/Publication`, meta$Date, meta$Packaged,
+                 format(Sys.Date()))[1L], 1L, 4L)
+note <- if (length(meta$Version)) sprintf("R package version %s", meta$Version)
+
+citHeader("To cite lineagefreq in publications, please cite both the package",
+          "and the paper describing the methods it builds on:")
+
 bibentry(
   bibtype = "Manual",
-  title   = "lineagefreq: Modelling Pathogen Lineage Frequency Dynamics and Forecasting Variant Replacement from Genomic Surveillance Data",
-  author  = person("Cuiwei", "Gao"),
-  year    = "2026",
-  note    = "R package version 0.5.1",
+  key     = "R-lineagefreq",
+  title   = "{lineagefreq}: Lineage Frequency Dynamics from Genomic Surveillance Counts",
+  author  = person("Cuiwei", "Gao", comment = c(ORCID = "0009-0002-4896-0601")),
+  year    = year,
+  note    = note,
+  doi     = "10.32614/CRAN.package.lineagefreq",
   url     = "https://CRAN.R-project.org/package=lineagefreq"
+)
+
+bibentry(
+  bibtype = "Article",
+  key     = "Abousamra2024",
+  title   = "Fitness models provide accurate short-term forecasts of {SARS-CoV-2} variant frequency",
+  author  = c(person("Eslam", "Abousamra"),
+              person("Marlin", "Figgins"),
+              person("Trevor", "Bedford")),
+  journal = "PLOS Computational Biology",
+  year    = "2024",
+  volume  = "20",
+  number  = "9",
+  pages   = "e1012443",
+  doi     = "10.1371/journal.pcbi.1012443"
 )
