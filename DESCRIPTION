@@ -2,8 +2,9 @@ Package: lineagefreq
 Title: Lineage Frequency Dynamics from Genomic Surveillance Counts
 Version: 0.6.0
 Authors@R:
-    person("Cuiwei", "Gao", , "48gaocuiwei@gmail.com",
-    role = c("aut", "cre", "cph"))
+    person("Cuiwei", "Gao", email = "48gaocuiwei@gmail.com",
+           role = c("aut", "cre", "cph"),
+           comment = c(ORCID = "0009-0002-4896-0601"))
 Description: Models pathogen lineage frequency dynamics from genomic
     surveillance count data. Provides a unified interface for
     multinomial logistic regression, hierarchical partial-pooling
@@ -18,7 +19,7 @@ Description: Models pathogen lineage frequency dynamics from genomic
     <doi:10.1371/journal.pcbi.1012443>.
 License: MIT + file LICENSE
 URL: https://github.com/CuiweiG/lineagefreq,
-    https://cuiweig.github.io/lineagefreq
+    https://cuiweig.github.io/lineagefreq/
 BugReports: https://github.com/CuiweiG/lineagefreq/issues
 Depends:
     R (>= 4.1.0)
