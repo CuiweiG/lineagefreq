@@ -102,12 +102,11 @@ bt <- backtest(x,
   min_train = 56,
   generation_time = 5
 )
-#> Backtesting ■■■■                              10% | ETA: 10s
-#> Backtesting ■■■■■                             12% | ETA: 10s
-#> Backtesting ■■■■■■■■■■■■                      36% | ETA:  8s
-#> Backtesting ■■■■■■■■■■■■■■■■■■                55% | ETA:  6s
-#> Backtesting ■■■■■■■■■■■■■■■■■■■■■■■           73% | ETA:  4s
-#> Backtesting ■■■■■■■■■■■■■■■■■■■■■■■■■■■■      89% | ETA:  2s
+#> Backtesting ■■■■■                             13% | ETA:  7s
+#> Backtesting ■■■■■■■                           19% | ETA:  7s
+#> Backtesting ■■■■■■■■■■■■■■■                   47% | ETA:  5s
+#> Backtesting ■■■■■■■■■■■■■■■■■■■■■■■           73% | ETA:  3s
+#> Backtesting ■■■■■■■■■■■■■■■■■■■■■■■■■■■■■     94% | ETA:  1s
 #> Backtesting ■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■  100% | ETA:  0s
 bt
 #> 
