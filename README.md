@@ -6,7 +6,9 @@
 [![R-CMD-check](https://github.com/CuiweiG/lineagefreq/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/CuiweiG/lineagefreq/actions/workflows/R-CMD-check.yaml)
 [![codecov](https://codecov.io/gh/CuiweiG/lineagefreq/graph/badge.svg)](https://app.codecov.io/gh/CuiweiG/lineagefreq)
 [![CRAN status](https://www.r-pkg.org/badges/version/lineagefreq)](https://CRAN.R-project.org/package=lineagefreq)
+[![CRAN checks](https://badges.cranchecks.info/worst/lineagefreq.svg)](https://cran.r-project.org/web/checks/check_results_lineagefreq.html)
 [![CRAN downloads](https://cranlogs.r-pkg.org/badges/grand-total/lineagefreq)](https://CRAN.R-project.org/package=lineagefreq)
+[![DOI](https://img.shields.io/badge/DOI-10.32614%2FCRAN.package.lineagefreq-blue.svg)](https://doi.org/10.32614/CRAN.package.lineagefreq)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
 [![R >= 4.1.0](https://img.shields.io/badge/R-%E2%89%A5%204.1.0-brightgreen.svg)](https://cran.r-project.org/)
 <!-- badges: end -->
