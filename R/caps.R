@@ -1,39 +1,136 @@
 #' Compositional Adaptive Prediction Sets (CAPS)
 #'
-#' Produces calibrated prediction intervals for variant frequencies using
-#' a unified framework that combines horizon-specific variance correction,
-#' temporal adaptation, and compositional dimension adjustment.
+#' Computes prediction intervals for forecast lineage frequencies. For
+#' each horizon the interval is the forecast median plus or minus a
+#' radius estimated from the absolute forecast errors of a rolling-origin
+#' backtest of \code{data}, clipped to \eqn{[0, 1]}. The interface is
+#' experimental and may change.
 #'
-#' CAPS addresses three limitations of existing conformal methods:
-#' (1) standard conformal ignores horizon-dependent miscalibration;
-#' (2) ACI uses a fixed learning rate across all horizons;
-#' (3) marginal conformal violates the compositional constraint.
+#' @param fit An \code{lfq_fit} object from \code{\link{fit_model}}. It
+#'   supplies the point forecasts and the engine used in the backtest.
+#' @param data An \code{lfq_data} object, normally the data \code{fit}
+#'   was estimated from. The backtest is run on it.
+#' @param horizons Integer vector of forecast horizons in days. Default
+#'   \code{c(7, 14, 21, 28)}.
+#' @param alpha Nominal miscoverage rate. Default 0.05, for 95%
+#'   intervals.
+#' @param gamma_0 Base learning rate behind the per-horizon rate stored
+#'   in \code{params}. Default 0.05. It does not change the intervals.
+#' @param method \code{"caps"} (default) multiplies the radius by the
+#'   dimension factor given in Details. \code{"caps_static"} and
+#'   \code{"caps_marginal"} leave that factor out and return the same
+#'   intervals as each other; \code{"caps_static"} also sets the stored
+#'   learning rate to zero.
+#' @param n_sim Number of parameter draws for the forecasts from
+#'   \code{fit}. Default 1000.
+#' @param ... Further arguments passed to \code{\link{backtest}}:
+#'   \code{origins}, or the engine arguments that \code{backtest()}
+#'   accepts. \code{engines}, \code{horizons} and \code{min_train} are
+#'   set internally and cannot be supplied.
 #'
-#' The prediction radius is:
-#'   \eqn{r(t, h) = r_{base}(h) \times \phi(t, h) \times \psi(K)}
-#' where \eqn{r_{base}} is initialised from the variance ratio \eqn{R(h)},
-#' \eqn{\phi} is updated via horizon-specific ACI, and \eqn{\psi} corrects
-#' for the dimensionality of the ILR projection.
-#'
-#' @param fit An \code{lfq_fit} object from \code{fit_model()}.
-#' @param data An \code{lfq_data} object (the data used to fit the model).
-#' @param horizons Integer vector of forecast horizons in days.
-#' @param alpha Nominal miscoverage rate (default 0.05 for 95\% coverage).
-#' @param gamma_0 Base ACI learning rate (default 0.05).
-#' @param method One of \code{"caps"} (full framework),
-#'   \code{"caps_static"} (no temporal adaptation), or
-#'   \code{"caps_marginal"} (no compositional correction).
-#' @param n_sim Number of parametric simulations for base intervals
-#'   (default 1000).
-#' @param ... Passed to \code{backtest()}.
-#'
-#' @return An object of class \code{caps_forecast} containing:
+#' @return An object of class \code{caps_forecast}, a list with elements:
 #'   \describe{
-#'     \item{forecasts}{Tibble of point forecasts with CAPS intervals.}
-#'     \item{params}{Per-horizon parameters (R_hat, r_base, gamma_h).}
-#'     \item{R_hat}{Variance ratios by horizon.}
-#'     \item{psi_K}{Compositional dimension correction.}
+#'     \item{\code{forecasts}}{Tibble with one row per horizon, forecast
+#'       date and lineage, and columns \code{horizon}, \code{lineage},
+#'       \code{target_date}, \code{predicted} (forecast median),
+#'       \code{lower_param} and \code{upper_param} (95% parametric
+#'       interval from \code{forecast()}), \code{caps_lower} and
+#'       \code{caps_upper} (CAPS interval), \code{caps_radius} and
+#'       \code{caps_method}. Empty if no horizon could be calibrated.}
+#'     \item{\code{params}}{Named list with one entry per horizon, each
+#'       a list with \code{horizon}, \code{R_hat} (variance ratio used),
+#'       \code{r_base} (radius before the dimension factor),
+#'       \code{gamma_h} (learning rate), \code{alpha_t} (equal to
+#'       \code{alpha}), \code{n_cal} (number of backtest errors),
+#'       \code{q_base} (quantile of the absolute errors),
+#'       \code{skew_ratio} and \code{strategy} (\code{"quantile"} or
+#'       \code{"variance-ratio"}). For a horizon with fewer than three
+#'       backtest errors the entry holds only \code{horizon},
+#'       \code{R_hat = NA}, \code{r_base = NA}, \code{gamma_h = gamma_0}
+#'       (whatever the method), \code{alpha_t}, \code{n_cal = 0} and
+#'       \code{q_base = NA}.}
+#'     \item{\code{R_hat}}{Named numeric vector of estimated variance
+#'       ratios by horizon, \code{NA} where none could be estimated.}
+#'     \item{\code{psi_K}}{Dimension factor applied to the radius.}
+#'     \item{\code{method}, \code{alpha}, \code{gamma_0}, \code{horizons}}{The
+#'       arguments as supplied.}
+#'     \item{\code{K}, \code{lineages}}{Number and names of the lineages
+#'       in \code{fit}.}
 #'   }
+#'
+#' @details
+#' For each horizon \eqn{h} the function takes the parametric forecast of
+#' \code{fit} from \code{\link{forecast}} and runs \code{\link{backtest}}
+#' on \code{data} with the engine of \code{fit} and
+#' \code{min_train = 42}. The backtest errors (predicted minus observed
+#' frequency) at that horizon are pooled over origins and lineages, and
+#' the radius is built in three steps.
+#' \enumerate{
+#'   \item \eqn{q(h)} is the empirical quantile of the \eqn{n} absolute
+#'     errors at level
+#'     \eqn{\min(1, \lceil (1 - \alpha)(n + 1) \rceil / n)}{min(1, ceiling((1 - alpha)(n + 1)) / n)},
+#'     as in split conformal prediction.
+#'   \item The variance ratio \eqn{\hat{R}(h)}{R(h)} divides the
+#'     variance implied by the 95% intervals of the backtest (their
+#'     half-width over 1.96, squared and averaged) by the mean squared
+#'     error. Values below one indicate intervals that are too narrow.
+#'     If the mean absolute error is at most twice the median absolute
+#'     error, \eqn{q(h)} is multiplied by
+#'     \eqn{\sqrt{\max(1, 1 / \hat{R}(h))}}{sqrt(max(1, 1 / R(h)))};
+#'     otherwise it is left unchanged. Where the ratio cannot be
+#'     estimated, 0.5 is used.
+#'   \item With \code{method = "caps"} and more than two lineages the
+#'     radius is multiplied by
+#'     \deqn{\psi(K) = \left( \frac{\Gamma((K - 1)/2 + 1)}{\pi^{(K - 1)/2}} \right)^{1/(K - 1)}}{psi(K) = (gamma((K - 1)/2 + 1) / pi^((K - 1)/2))^(1 / (K - 1))}
+#'     where \eqn{K} is the number of lineages. The factor is below one
+#'     for 3 to 13 lineages and above one from 14.
+#' }
+#' The same radius is used for every lineage and for every forecast date
+#' up to the horizon, so a date can appear in \code{forecasts} under
+#' more than one horizon.
+#'
+#' Limits of the current implementation:
+#' \itemize{
+#'   \item The learning rate \code{gamma_h} is stored but no online
+#'     update of the radius is made. It equals \code{gamma_0} times
+#'     \eqn{\max(0, 1 - \hat{R}(h))}{max(0, 1 - R(h))}; it is zero with
+#'     \code{method = "caps_static"}, and \code{gamma_0} for a horizon
+#'     with fewer than three backtest errors.
+#'   \item The radius is a conformal quantile multiplied by the two
+#'     factors above, from errors pooled over lineages and overlapping
+#'     forecast origins. The coverage guarantee of split conformal
+#'     prediction does not carry over to it; check empirical coverage,
+#'     for example with \code{\link{evaluate_caps}}.
+#'   \item The backtest refits the engine with its default settings
+#'     unless they are repeated in \code{...}, and with the default
+#'     \code{origins} it needs at least two dates 42 or more days after
+#'     the first.
+#'   \item A horizon is left out of \code{forecasts} without a warning
+#'     of its own if \code{forecast()} fails for it (for example when it
+#'     is shorter than the interval between sampling dates) or if it has
+#'     fewer than three backtest errors; \code{backtest()} warns when it
+#'     produces no rows at all. If \code{forecast()} fails for every
+#'     horizon, \code{caps_forecast()} stops with an error.
+#'   \item \code{lower_param} and \code{upper_param} are 95% intervals
+#'     whatever the value of \code{alpha}.
+#'   \item The forecasts and the backtest are simulation-based, so
+#'     results differ between calls unless the random seed is set.
+#' }
+#'
+#' @seealso \code{\link{evaluate_caps}} to compare coverage on backtest
+#'   data, \code{\link{conformal_forecast}} and
+#'   \code{\link{conformal_forecast_joint}} for split conformal
+#'   intervals, \code{\link{backtest}}.
+#'
+#' @examples
+#' x <- lfq_data(influenza_h3n2, lineage = clade, date = date,
+#'               count = count, total = total)
+#' fit <- fit_model(x, engine = "mlr")
+#'
+#' set.seed(1)
+#' caps <- caps_forecast(fit, x, horizons = 14)
+#' caps
+#' caps$forecasts
 #'
 #' @export
 caps_forecast <- function(fit,
@@ -215,11 +312,86 @@ caps_forecast <- function(fit,
 
 #' Evaluate CAPS coverage on backtest data
 #'
-#' @param caps A \code{caps_forecast} object.
-#' @param bt An \code{lfq_backtest} object to evaluate against.
+#' Compares three sets of prediction intervals on the later origins of a
+#' rolling-origin backtest: the parametric intervals stored in
+#' \code{bt}, split conformal intervals calibrated on the earlier
+#' origins, and the CAPS intervals given by \code{caps}. Coverage, mean
+#' width and Winkler score are reported by horizon. The interface is
+#' experimental and may change.
 #'
-#' @return Data frame with coverage, width, and Winkler score by horizon,
-#'   comparing CAPS, split conformal, and parametric intervals.
+#' @param caps A \code{caps_forecast} object from
+#'   \code{\link{caps_forecast}}. It supplies the horizons, \code{alpha}
+#'   and the radius for each horizon.
+#' @param bt An \code{lfq_backtest} object from \code{\link{backtest}}
+#'   that covers the horizons of \code{caps}. Rows are not filtered by
+#'   engine, so it should hold one engine, the one used for \code{caps}.
+#'
+#' @return A tibble with one row per horizon and columns:
+#'   \describe{
+#'     \item{\code{horizon}}{Forecast horizon in days.}
+#'     \item{\code{R_hat}}{Variance ratio stored in \code{caps}.}
+#'     \item{\code{para_cov}, \code{para_width}, \code{para_winkler}}{Coverage,
+#'       mean width and Winkler score of the parametric intervals in
+#'       \code{bt}.}
+#'     \item{\code{conf_cov}, \code{conf_width}, \code{conf_winkler}}{The
+#'       same for the split conformal intervals.}
+#'     \item{\code{caps_cov}, \code{caps_width}, \code{caps_winkler}}{The
+#'       same for the CAPS intervals.}
+#'     \item{\code{n_test}}{Number of test rows, one per origin and
+#'       lineage.}
+#'   }
+#'   A horizon is left out if it has fewer than three calibration or
+#'   test rows, or no radius in \code{caps}. If no horizon remains the
+#'   tibble is empty.
+#'
+#' @details
+#' The origins in \code{bt} are sorted by date. The first 60% (rounded
+#' down) form the calibration set and the rest the test set. All
+#' statistics are computed on the test rows of each horizon, pooled over
+#' origins and lineages. Coverage is the share of rows whose observed
+#' frequency lies inside the interval, so it is marginal and not
+#' simultaneous across lineages.
+#' \itemize{
+#'   \item Parametric: \code{lower} and \code{upper} as stored in
+#'     \code{bt}. \code{backtest()} computes 95% intervals, so these
+#'     match the nominal level only when \code{alpha} is 0.05.
+#'   \item Split conformal: \code{predicted} plus or minus the quantile
+#'     of the absolute calibration errors at level
+#'     \eqn{\min(1, \lceil (1 - \alpha)(n + 1) \rceil / n)}{min(1, ceiling((1 - alpha)(n + 1)) / n)},
+#'     clipped to \eqn{[0, 1]}.
+#'   \item CAPS: \code{predicted} plus or minus \code{r_base * psi_K}
+#'     from \code{caps}, clipped to \eqn{[0, 1]}.
+#' }
+#' The CAPS radius was estimated by \code{caps_forecast()} from its own
+#' backtest over all origins of the data it was given. If \code{bt}
+#' comes from the same data, the test origins contributed to that
+#' radius, whereas the split conformal radius uses the calibration
+#' origins only. The CAPS columns are therefore not an out-of-sample
+#' evaluation.
+#'
+#' The Winkler score of an interval is its width plus
+#' \eqn{2 / \alpha}{2 / alpha} times the distance by which the
+#' observation falls outside it, averaged over the test rows. Lower is
+#' better. \code{alpha} is taken from \code{caps} for all three
+#' intervals.
+#'
+#' @seealso \code{\link{caps_forecast}}, \code{\link{backtest}},
+#'   \code{\link{score_forecasts}} for other accuracy measures,
+#'   \code{\link{evaluate_prospective}} for an expanding-window
+#'   evaluation of conformal intervals.
+#'
+#' @examples
+#' x <- lfq_data(influenza_h3n2, lineage = clade, date = date,
+#'               count = count, total = total)
+#' fit <- fit_model(x, engine = "mlr")
+#'
+#' # Every second date as a forecast origin keeps the example short.
+#' set.seed(1)
+#' caps <- caps_forecast(fit, x, horizons = 14, origins = 2)
+#' bt <- backtest(x, engines = "mlr", horizons = 14, origins = 2)
+#' # caps is calibrated on x too, so the CAPS columns are in-sample (see Details).
+#' evaluate_caps(caps, bt)
+#'
 #' @export
 evaluate_caps <- function(caps, bt) {
 

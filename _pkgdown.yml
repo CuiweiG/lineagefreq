@@ -49,6 +49,7 @@ reference:
       - calibrate_joint
       - conformal_forecast
       - conformal_forecast_joint
+      - caps_forecast
       - recalibrate
       - plot.calibration_report
 
@@ -79,6 +80,7 @@ reference:
     contents:
       - backtest
       - evaluate_prospective
+      - evaluate_caps
       - score_forecasts
       - compare_models
       - plot.lfq_prospective

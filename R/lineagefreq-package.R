@@ -53,3 +53,16 @@ lfq_version <- function() {
 # False-positive NSE bindings from data.frame column references
 utils::globalVariables(c("lineage", "count", "date", "variant",
                          "clade", "total", "location", "t_num"))
+
+# Columns referred to by name in conformal_forecast_joint(),
+# evaluate_prospective() and plot.lfq_prospective()
+utils::globalVariables(c(
+  ".date", ".lineage", ".lower", ".lower_joint", ".lower_marginal",
+  ".upper", ".upper_joint", ".upper_marginal", "aci", "cov_aci",
+  "cov_param", "cov_static", "coverage", "covered_param",
+  "covered_static", "cum_aci", "cum_param", "cum_static", "horizon",
+  "joint_wider", "lower_aci", "lower_param", "lower_static", "method",
+  "observed", "origin_date", "radius", "radius_aci", "radius_static",
+  "static", "step", "upper_aci", "upper_param", "upper_static",
+  "width_joint", "width_marginal"
+))
