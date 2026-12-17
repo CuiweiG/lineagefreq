@@ -30,7 +30,7 @@ pak::pak("CuiweiG/lineagefreq")
 
 **Note:** The current CRAN release (v0.2.0) provides core modelling,
 forecasting, and backtesting functionality. The development version on
-GitHub (v0.5.1) adds calibration diagnostics, conformal prediction,
+GitHub (v0.6.0) adds calibration diagnostics, conformal prediction,
 immune-aware fitness decomposition, and surveillance optimisation.
 
 ## Quick example
@@ -210,12 +210,8 @@ SARS-CoV-2, influenza, RSV, mpox, and others.
 
 ## Citation
 
-If you use lineagefreq in published work, please cite:
-
-> Gao C (2026). lineagefreq: Modelling Pathogen Lineage Frequency
-> Dynamics and Forecasting Variant Replacement from Genomic Surveillance
-> Data. R package version 0.5.1.
-> <https://CRAN.R-project.org/package=lineagefreq>
+If you use lineagefreq in published work, please cite both the package
+and the methods paper it builds on, as given by:
 
 ``` r
 

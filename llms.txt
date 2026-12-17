@@ -30,7 +30,7 @@ pak::pak("CuiweiG/lineagefreq")
 
 **Note:** The current CRAN release (v0.2.0) provides core modelling,
 forecasting, and backtesting functionality. The development version on
-GitHub (v0.5.1) adds calibration diagnostics, conformal prediction,
+GitHub (v0.6.0) adds calibration diagnostics, conformal prediction,
 immune-aware fitness decomposition, and surveillance optimisation.
 
 ## Quick example
@@ -210,12 +210,8 @@ SARS-CoV-2, influenza, RSV, mpox, and others.
 
 ## Citation
 
-If you use lineagefreq in published work, please cite:
-
-> Gao C (2026). lineagefreq: Modelling Pathogen Lineage Frequency
-> Dynamics and Forecasting Variant Replacement from Genomic Surveillance
-> Data. R package version 0.5.1.
-> <https://CRAN.R-project.org/package=lineagefreq>
+If you use lineagefreq in published work, please cite both the package
+and the methods paper it builds on, as given by:
 
 ``` r
 
@@ -304,6 +300,8 @@ Assess and correct prediction interval calibration
   : Conformal prediction intervals for lineage frequencies
 - [`conformal_forecast_joint()`](https://cuiweig.github.io/lineagefreq/reference/conformal_forecast_joint.md)
   : Joint Conformal Prediction on the Simplex
+- [`caps_forecast()`](https://cuiweig.github.io/lineagefreq/reference/caps_forecast.md)
+  : Compositional Adaptive Prediction Sets (CAPS)
 - [`recalibrate()`](https://cuiweig.github.io/lineagefreq/reference/recalibrate.md)
   : Recalibrate prediction intervals
 - [`plot(`*`<calibration_report>`*`)`](https://cuiweig.github.io/lineagefreq/reference/plot.calibration_report.md)
@@ -355,6 +353,8 @@ Evaluate forecast accuracy
   : Rolling-origin backtesting of lineage frequency models
 - [`evaluate_prospective()`](https://cuiweig.github.io/lineagefreq/reference/evaluate_prospective.md)
   : Pseudo-Prospective Evaluation of Conformal Prediction
+- [`evaluate_caps()`](https://cuiweig.github.io/lineagefreq/reference/evaluate_caps.md)
+  : Evaluate CAPS coverage on backtest data
 - [`score_forecasts()`](https://cuiweig.github.io/lineagefreq/reference/score_forecasts.md)
   : Score backtest forecast accuracy
 - [`compare_models()`](https://cuiweig.github.io/lineagefreq/reference/compare_models.md)

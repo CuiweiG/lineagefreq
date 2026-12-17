@@ -23,6 +23,7 @@
 <url><loc>https://cuiweig.github.io/lineagefreq/reference/backtest.html</loc></url>
 <url><loc>https://cuiweig.github.io/lineagefreq/reference/calibrate.html</loc></url>
 <url><loc>https://cuiweig.github.io/lineagefreq/reference/calibrate_joint.html</loc></url>
+<url><loc>https://cuiweig.github.io/lineagefreq/reference/caps_forecast.html</loc></url>
 <url><loc>https://cuiweig.github.io/lineagefreq/reference/cdc_ba2_transition.html</loc></url>
 <url><loc>https://cuiweig.github.io/lineagefreq/reference/cdc_sarscov2_jn1.html</loc></url>
 <url><loc>https://cuiweig.github.io/lineagefreq/reference/coef.lfq_fit.html</loc></url>
@@ -31,6 +32,7 @@
 <url><loc>https://cuiweig.github.io/lineagefreq/reference/conformal_forecast.html</loc></url>
 <url><loc>https://cuiweig.github.io/lineagefreq/reference/conformal_forecast_joint.html</loc></url>
 <url><loc>https://cuiweig.github.io/lineagefreq/reference/detection_horizon.html</loc></url>
+<url><loc>https://cuiweig.github.io/lineagefreq/reference/evaluate_caps.html</loc></url>
 <url><loc>https://cuiweig.github.io/lineagefreq/reference/evaluate_prospective.html</loc></url>
 <url><loc>https://cuiweig.github.io/lineagefreq/reference/filter_sparse.html</loc></url>
 <url><loc>https://cuiweig.github.io/lineagefreq/reference/fit_dms_prior.html</loc></url>

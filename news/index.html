@@ -34,6 +34,87 @@
     </div>
 
     <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.6.0" id="lineagefreq-060-development-version">lineagefreq 0.6.0 (development version)<a class="anchor" aria-label="anchor" href="#lineagefreq-060-development-version"></a></h2>
+<p>Versions 0.3.0 to 0.6.0 are development versions on GitHub. None of them has been released on CRAN, where the current version is 0.2.0.</p>
+<div class="section level3">
+<h3 id="new-features-0-6-0">New features<a class="anchor" aria-label="anchor" href="#new-features-0-6-0"></a></h3>
+<ul><li>
+<code><a href="../reference/conformal_forecast_joint.html">conformal_forecast_joint()</a></code>: conformal prediction region for the whole frequency vector, with the Aitchison distance as the score.</li>
+<li>
+<code><a href="../reference/calibrate_joint.html">calibrate_joint()</a></code>: joint calibration diagnostics for backtest output.</li>
+<li>
+<code><a href="../reference/evaluate_prospective.html">evaluate_prospective()</a></code>: expanding-window evaluation of parametric, static conformal and adaptive conformal intervals, with a <code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code> method.</li>
+<li>
+<code><a href="../reference/caps_forecast.html">caps_forecast()</a></code> and <code><a href="../reference/evaluate_caps.html">evaluate_caps()</a></code>: CAPS prediction intervals and their evaluation on backtest data. Experimental, with no coverage guarantee; added without a version change.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="other-changes-0-6-0">Other changes<a class="anchor" aria-label="anchor" href="#other-changes-0-6-0"></a></h3>
+<ul><li>
+<code>citation("lineagefreq")</code> gives the package DOI and the methods paper by Abousamra, Figgins and Bedford (2024).</li>
+<li>Removed the <code>calibration-and-conformal</code> and <code>validation-report</code> vignettes and the files in <code>inst/extdata/engine_comparison/</code> and <code>inst/validation/</code>.</li>
+</ul></div>
+</div>
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.5.1" id="lineagefreq-051">lineagefreq 0.5.1<a class="anchor" aria-label="anchor" href="#lineagefreq-051"></a></h2>
+<p>Not on CRAN.</p>
+<ul><li>
+<code><a href="../reference/score_forecasts.html">score_forecasts()</a></code>: the standard deviation derived from the interval width for <code>"crps"</code>, <code>"log_score"</code>, <code>"dss"</code> and <code>"calibration"</code> now has a floor of 0.001 instead of 1e-10.</li>
+<li>New vignette <code>validation-report</code> (removed in 0.6.0).</li>
+</ul></div>
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.5.0" id="lineagefreq-050">lineagefreq 0.5.0<a class="anchor" aria-label="anchor" href="#lineagefreq-050"></a></h2>
+<p>Not on CRAN.</p>
+<div class="section level3">
+<h3 id="new-features-0-5-0">New features<a class="anchor" aria-label="anchor" href="#new-features-0-5-0"></a></h3>
+<ul><li>
+<code><a href="../reference/surveillance_value.html">surveillance_value()</a></code>: expected value of information from additional sequences, with a <code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code> method.</li>
+<li>
+<code><a href="../reference/adaptive_design.html">adaptive_design()</a></code>: allocation of sequencing capacity across regions by Thompson sampling or UCB.</li>
+<li>
+<code><a href="../reference/detection_horizon.html">detection_horizon()</a></code>: number of periods until an emerging variant is detected at a given sequencing volume.</li>
+<li>
+<code><a href="../reference/alert_threshold.html">alert_threshold()</a></code>: sequential detection of emerging lineages by SPRT or CUSUM.</li>
+<li>
+<code><a href="../reference/surveillance_dashboard.html">surveillance_dashboard()</a></code>: multi-panel summary of a fit, its data and an optional backtest.</li>
+<li>New vignette <code>surveillance-optimization</code>.</li>
+</ul></div>
+</div>
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.4.0" id="lineagefreq-040">lineagefreq 0.4.0<a class="anchor" aria-label="anchor" href="#lineagefreq-040"></a></h2>
+<p>Not on CRAN.</p>
+<div class="section level3">
+<h3 id="new-features-0-4-0">New features<a class="anchor" aria-label="anchor" href="#new-features-0-4-0"></a></h3>
+<ul><li>
+<code><a href="../reference/immune_landscape.html">immune_landscape()</a></code>: population immunity estimates by lineage and date.</li>
+<li>
+<code><a href="../reference/fitness_decomposition.html">fitness_decomposition()</a></code>: splits the growth advantage into intrinsic transmissibility and immune escape, with <code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code> and <code><a href="../reference/tidy.fitness_decomposition.html">tidy.fitness_decomposition()</a></code>.</li>
+<li>
+<code><a href="../reference/selective_pressure.html">selective_pressure()</a></code>: population-level selective pressure from a fitted model.</li>
+<li>
+<code><a href="../reference/fit_dms_prior.html">fit_dms_prior()</a></code>: penalised multinomial logistic regression with Deep Mutational Scanning scores as priors.</li>
+<li>New vignette <code>immune-aware-fitness</code>.</li>
+</ul></div>
+</div>
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.3.0" id="lineagefreq-030">lineagefreq 0.3.0<a class="anchor" aria-label="anchor" href="#lineagefreq-030"></a></h2>
+<p>Not on CRAN.</p>
+<div class="section level3">
+<h3 id="new-features-0-3-0">New features<a class="anchor" aria-label="anchor" href="#new-features-0-3-0"></a></h3>
+<ul><li>
+<code><a href="../reference/calibrate.html">calibrate()</a></code>: PIT values, reliability diagram and uniformity test for backtest output and forecasts, with a <code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code> method.</li>
+<li>
+<code><a href="../reference/recalibrate.html">recalibrate()</a></code>: isotonic or Platt recalibration of forecast intervals.</li>
+<li>
+<code><a href="../reference/conformal_forecast.html">conformal_forecast()</a></code>: split conformal and adaptive conformal (ACI) prediction intervals.</li>
+<li>New vignette <code>calibration-and-conformal</code> (removed in 0.6.0).</li>
+</ul></div>
+<div class="section level3">
+<h3 id="changes-to-existing-functions-0-3-0">Changes to existing functions<a class="anchor" aria-label="anchor" href="#changes-to-existing-functions-0-3-0"></a></h3>
+<ul><li>
+<code><a href="../reference/score_forecasts.html">score_forecasts()</a></code> gains the metrics <code>"crps"</code>, <code>"log_score"</code>, <code>"dss"</code> and <code>"calibration"</code>, computed under a Gaussian approximation, and returns all eight metrics by default (four in 0.2.0).</li>
+</ul></div>
+</div>
+    <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.2.0" id="lineagefreq-020">lineagefreq 0.2.0<a class="anchor" aria-label="anchor" href="#lineagefreq-020"></a></h2><p class="text-muted">CRAN release: 2026-04-03</p>
 <div class="section level3">
 <h3 id="new-features-0-2-0">New features<a class="anchor" aria-label="anchor" href="#new-features-0-2-0"></a></h3>
