@@ -12,19 +12,37 @@ fitness_decomposition(fit, landscape, generation_time)
 \item{landscape}{An \code{immune_landscape} object from
 \code{\link{immune_landscape}}.}
 
-\item{generation_time}{Generation time in days (required for
-converting growth rates to reproduction numbers).}
+\item{generation_time}{Mean generation time in days. It links the
+growth rates of the fit to reproduction numbers (see Details).}
 }
 \value{
 A \code{fitness_decomposition} object (S3 class) with
 components:
 \describe{
-\item{decomposition}{Tibble with columns: \code{lineage},
-\code{observed_advantage} (total growth rate), \code{beta}
-(intrinsic transmissibility), \code{escape_contribution}
-(immune escape component), \code{transmissibility_fraction}
-(proportion due to intrinsic fitness),
-\code{escape_fraction} (proportion due to immune escape).}
+\item{decomposition}{Tibble with one row per lineage and the
+columns below. The three components are growth rates
+relative to the pivot of the fit, per \code{time_scale} days
+of the fit (7 for the built-in engines), and satisfy
+\code{observed_advantage = beta + escape_contribution}.
+\describe{
+\item{\code{lineage}}{Lineage name.}
+\item{\code{observed_advantage}}{Fitted growth rate
+\eqn{\delta_v}; 0 for the pivot.}
+\item{\code{beta}}{Intrinsic transmissibility component,
+\eqn{(s / g) \log(\beta_v / \beta_{\text{ref}})}, obtained
+as the remainder.}
+\item{\code{escape_contribution}}{Immune escape component,
+positive for a lineage that meets less immunity than the
+pivot.}
+\item{\code{transmissibility_fraction},
+\code{escape_fraction}}{Absolute values of \code{beta}
+and of \code{escape_contribution}, each divided by the
+sum of the two absolute values. They add up to 1, and
+are shares of the advantage only when the two
+components have the same sign. When both components
+are zero the two fractions are 0.5. \code{NA} for the
+pivot.}
+}}
 \item{fit}{The input lfq_fit object.}
 \item{landscape}{The input immune_landscape.}
 \item{generation_time}{Generation time used.}
@@ -36,28 +54,62 @@ two components: intrinsic transmissibility (fitness in a fully
 naive population) and immune escape (additional fitness gained
 from evading population immunity). This decomposition follows the
 framework of Figgins and Bedford (2025), where the effective
-fitness of lineage \eqn{v} is modelled as
+fitness of lineage \eqn{v} is modeled as
 \eqn{f_v(t) = \beta_v \cdot (1 - \pi_v(t))}
 with \eqn{\beta_v} representing intrinsic transmissibility and
-\eqn{\pi_v(t)} the proportion of the population with neutralising
+\eqn{\pi_v(t)} the proportion of the population with neutralizing
 immunity against \eqn{v}.
 }
 \details{
-The decomposition proceeds as follows. For each non-pivot
-lineage, the observed growth rate \eqn{\delta_v} from the MLR
-fit is taken as the total fitness difference relative to the
-reference. The immune escape component is estimated from the
-immunity differential:
-\deqn{\text{escape}_v = -\log(1 - \bar{\pi}_v) + \log(1 - \bar{\pi}_{\text{ref}})}
-where \eqn{\bar{\pi}_v} is the mean population immunity against
-lineage \eqn{v} over the fitted period. The intrinsic
-transmissibility component is the residual:
-\deqn{\beta_v = \delta_v - \text{escape}_v}
+The effective fitness \eqn{f_v(t)} is read as the effective
+reproduction number of lineage \eqn{v},
+\eqn{R_v(t) = \beta_v S_v(t)} with susceptible fraction
+\eqn{S_v(t) = 1 - \pi_v(t)}, so that relative to the pivot
+lineage of the fit
+\deqn{\log\frac{R_v(t)}{R_{\text{ref}}(t)} =
+  \log\frac{\beta_v}{\beta_{\text{ref}}} +
+  \log\frac{S_v(t)}{S_{\text{ref}}(t)}.}
+The package relates the growth rate \eqn{\delta_v} of a fit to
+the relative reproduction number by
+\eqn{R_v / R_{\text{ref}} = \exp(\delta_v \, g / s)}, where
+\eqn{g} is the generation time and \eqn{s} the \code{time_scale}
+of the fit, both in days (see \code{\link{growth_advantage}}).
+Multiplying the identity by \eqn{s / g} and averaging over the
+fitted period gives the decomposition on the scale of the fitted
+growth rate:
+\deqn{\delta_v = \frac{s}{g} \log\frac{\beta_v}{\beta_{\text{ref}}}
+  + \text{escape}_v, \qquad
+  \text{escape}_v = \frac{s}{g} \,
+  \overline{\log\frac{S_v}{S_{\text{ref}}}}.}
+The escape component is computed from the landscape, the bar
+denoting the mean over its dates within the fitted period, and
+the intrinsic component \code{beta} is
+\eqn{\delta_v - \text{escape}_v}. A lineage that meets less
+immunity than the pivot (\eqn{S_v > S_{\text{ref}}}) has a
+positive escape component. To express a component as a ratio of
+reproduction numbers, use \code{exp(component * generation_time /
+time_scale)}; the two ratios multiply to the relative
+reproduction number of \code{\link{growth_advantage}}.
 
-When cross-immunity data are available in the landscape object,
-effective immunity against each lineage is computed as the
-weighted sum of immunity sources, discounted by the cross-immunity
-matrix.
+The fit has one growth rate per lineage for the whole period.
+If immunity is constant over the period the decomposition is
+exact under the model. If immunity changes, \eqn{\delta_v} is an
+average of a growth rate that changes over time, and \code{beta}
+equals \eqn{(s / g) \log(\beta_v / \beta_{\text{ref}})} only to
+the extent that this average weights the dates equally.
+
+Only immunity estimates dated within the fitted period are used.
+Several estimates for the same lineage and date are averaged.
+Susceptible fractions below 0.01 are set to 0.01. A lineage of
+the fit without an estimate in the period gets \code{NA}
+components, with a warning; the call fails if this is the pivot.
+
+When the landscape holds a cross-immunity matrix \eqn{C}, the
+immunity against lineage \eqn{j} on a date is taken as
+\eqn{\min(1, \sum_i \pi_i C_{ij})}, the sum running over the
+lineages of the landscape. A date enters this calculation only
+if every lineage with a non-zero weight \eqn{C_{ij}} has an
+estimate on it.
 }
 \examples{
 \donttest{
@@ -86,5 +138,5 @@ and case counts to estimate relative variant severity.
 \seealso{
 \code{\link{immune_landscape}} for constructing the
 immunity input, \code{\link{selective_pressure}} for
-population-level early warning signals.
+population-level summaries of the growth rates.
 }

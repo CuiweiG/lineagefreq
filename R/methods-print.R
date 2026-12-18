@@ -41,7 +41,7 @@ print.lfq_fit <- function(x, ...) {
 }
 
 
-#' Summarise a lineage frequency model
+#' Summarize a lineage frequency model
 #'
 #' @param object An `lfq_fit` object.
 #' @param ... Ignored.
@@ -69,6 +69,17 @@ summary.lfq_fit <- function(object, ...) {
   cat("Log-lik:     ", format(object$loglik, digits = 4), "\n")
   cat("AIC:         ", format(object$aic, digits = 4), "\n")
   cat("BIC:         ", format(object$bic, digits = 4), "\n")
+  if (!is.null(object$dispersion)) {
+    cat("Dispersion:  ", format(object$dispersion, digits = 4),
+        "(Pearson,", object$df_residual, "residual df)\n")
+    cat("Intervals:   ", object$ci_method,
+        if (object$vcov_scale > 1) {
+          paste0("(covariance multiplied by ",
+                 format(object$vcov_scale, digits = 4), ")")
+        } else {
+          "(covariance not scaled)"
+        }, "\n")
+  }
   cat("\nGrowth rates (per", object$time_scale, "days):\n")
   print(ga, n = Inf)
   invisible(object)

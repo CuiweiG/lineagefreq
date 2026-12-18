@@ -91,10 +91,12 @@ on \code{data} with the engine of \code{fit} and
 frequency) at that horizon are pooled over origins and lineages, and
 the radius is built in three steps.
 \enumerate{
-\item \eqn{q(h)} is the empirical quantile of the \eqn{n} absolute
-errors at level
-\eqn{\min(1, \lceil (1 - \alpha)(n + 1) \rceil / n)}{min(1, ceiling((1 - alpha)(n + 1)) / n)},
-as in split conformal prediction.
+\item \eqn{q(h)} is the \eqn{k}-th smallest of the \eqn{n}
+absolute errors, with
+\eqn{k = \lceil (1-\alpha)(n+1) \rceil}{k = ceiling((1-alpha)(n+1))},
+the order statistic of split conformal prediction. When
+\eqn{k} exceeds \eqn{n} the largest error is used, which is
+smaller than that rule asks for.
 \item The variance ratio \eqn{\hat{R}(h)}{R(h)} divides the
 variance implied by the 95\% intervals of the backtest (their
 half-width over 1.96, squared and averaged) by the mean squared

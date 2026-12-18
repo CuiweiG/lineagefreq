@@ -12,7 +12,8 @@ conformal_forecast(
   method = c("split", "aci"),
   cal_fraction = 0.3,
   gamma = 0.05,
-  seed = NULL
+  seed = NULL,
+  min_train = 42L
 )
 }
 \arguments{
@@ -26,44 +27,144 @@ conformal_forecast(
 
 \item{method}{Conformal method: \code{"split"} (default) for
 split conformal prediction, or \code{"aci"} for adaptive
-conformal inference with online coverage correction.}
+conformal inference.}
 
-\item{cal_fraction}{Fraction of the data reserved for the
-calibration set (split conformal only). Default 0.3.}
+\item{cal_fraction}{Fraction of the dates, taken from the end of
+the series, that forms the calibration set (split conformal
+only). Default 0.3.}
 
-\item{gamma}{Learning rate for adaptive conformal inference.
-Default 0.05. Controls how quickly the coverage target adjusts
-in response to observed miscoverage.}
+\item{gamma}{Step size of the adaptive conformal inference update
+(ACI only). Default 0.05. Larger values react faster to misses
+and give less stable interval widths.}
 
-\item{seed}{Random seed for the calibration split. Default
+\item{seed}{Random seed, set before the simulation in
+\code{\link{forecast}} that gives the point forecasts. Default
 \code{NULL}.}
+
+\item{min_train}{Minimum number of days between the first date and
+a forecast origin of the rolling-origin step (ACI only). Default
+42, as in \code{\link{backtest}}.}
 }
 \value{
-An \code{lfq_forecast} object with conformal prediction
-intervals. The object is fully compatible with
+An \code{lfq_forecast} object in which \code{.lower} and
+\code{.upper} of the forecast rows are the conformal bounds,
+clipped to \eqn{[0, 1]}. The object is compatible with
 \code{\link[ggplot2]{autoplot}} and other forecast methods.
+
+For \code{method = "aci"} the object has an attribute
+\code{"aci"}, a list with
+\describe{
+\item{trajectory}{A tibble with one row per lineage and step of
+the online sequence: \code{lineage}, \code{step},
+\code{origin_date}, \code{target_date}, \code{predicted},
+\code{observed}, \code{score}, \code{alpha_t}, \code{radius},
+\code{lower}, \code{upper} and \code{err}.}
+\item{final}{A tibble with one row per lineage: the level
+\code{alpha} and the half-width \code{radius} used for the
+forecast rows, and the number of scores \code{n_scores}.}
+\item{alpha}{The target miss rate, \code{1 - ci_level}.}
+\item{gamma}{The step size.}
+}
 }
 \description{
-Produces distribution-free prediction intervals with finite-sample
-coverage guarantees using split conformal inference. Unlike the
-parametric intervals from \code{\link{forecast}}, conformal
-intervals require no distributional assumptions on the residuals
-and are valid under exchangeability.
+Replaces the parametric intervals of \code{\link{forecast}} by
+intervals whose half-width is an empirical quantile of absolute
+forecast errors on the frequency scale. Two methods are available:
+a split of the series into a fitting part and a calibration part,
+and adaptive conformal inference (ACI) on one-step-ahead forecasts
+from a rolling origin. Neither method gives a finite-sample
+coverage guarantee for the returned multi-step forecast; Details
+states what each one does and does not provide.
 }
 \details{
-\strong{Split conformal prediction} partitions the training data
-into a proper training set and a calibration set. The model is
-refit on the training set, and conformity scores (absolute
-residuals) are computed on the calibration set. The prediction
-interval at a new point is the point forecast plus or minus the
-\eqn{(1 - \alpha)(1 + 1/n_{\text{cal}})} quantile of the
-calibration scores. This provides exact \eqn{1 - \alpha} marginal
-coverage under exchangeability (Vovk et al. 2005).
+\strong{Split method.} The last \code{cal_fraction} of the dates
+form the calibration set. The model is refitted to the earlier
+dates, and the scores are the absolute differences between observed
+and predicted frequencies on the calibration dates, pooled over
+lineages and over dates that lie one to several steps beyond the
+end of the fitting part. The half-width is the \eqn{k}-th smallest
+of the \eqn{n} scores, with
+\eqn{k = \lceil (1 - \alpha)(n + 1) \rceil}{k = ceiling((1 - alpha)(n + 1))}
+and \eqn{\alpha = 1 -} \code{ci_level}; no value between two
+scores is taken. When \eqn{k} exceeds \eqn{n}, that is when
+\eqn{(1 - \alpha)(1 + 1/n) > 1}, the largest score is used. The
+interval is then narrower than that rule asks for, which would be
+the whole range; at the default \code{ci_level} this is the case
+with fewer than 19 scores. The half-width is applied to every
+lineage and every forecast date of the model fitted to all the
+data.
 
-\strong{Adaptive conformal inference (ACI)} (Gibbs and Candes,
-2021) adjusts the miscoverage level online to maintain long-run
-coverage even when the data distribution shifts over time, as is
-typical in surveillance data during variant replacement waves.
+Split conformal prediction covers a new observation with
+probability at least \eqn{1 - \alpha} when the calibration scores
+and the score of the new observation are exchangeable (Vovk et al.
+2005). That condition is not met here: frequencies at successive
+dates are not exchangeable, the calibration errors and the returned
+forecast come from different fits, and the scores mix lineages and
+horizons. The intervals therefore have no coverage guarantee. Their
+width is taken from recent out-of-sample errors, and their coverage
+on a given data set has to be checked empirically.
+
+\strong{Adaptive conformal inference} (Gibbs and Candes 2021).
+Every date that lies at least \code{min_train} days after the first
+date, except the last date, is used as a forecast origin: the model
+is refitted to the data up to the origin and predicts the
+frequencies at the next observed date. For each lineage this gives
+a sequence of out-of-sample predictions \eqn{\hat y_t}{yhat_t},
+observations \eqn{y_t} and scores
+\eqn{s_t = |y_t - \hat y_t|}{s_t = |y_t - yhat_t|},
+\eqn{t = 1, \ldots, T}. Starting from \eqn{\alpha_1 = \alpha},
+step \eqn{t}
+\enumerate{
+\item issues the interval
+\eqn{\hat y_t \pm q_t}{yhat_t -/+ q_t}, where
+\eqn{q_t} is the empirical \eqn{(1 - \alpha_t)} quantile of the
+earlier scores \eqn{s_1, \ldots, s_{t-1}} (the smallest score
+with at least that fraction of them at or below it);
+\item sets \eqn{\mathrm{err}_t = 1}{err_t = 1} if \eqn{y_t}
+lies outside the interval and
+\eqn{\mathrm{err}_t = 0}{err_t = 0} otherwise;
+\item updates
+\eqn{\alpha_{t+1} = \alpha_t + \gamma (\alpha - \mathrm{err}_t)}{alpha_{t+1} = alpha_t + gamma (alpha - err_t)}.
+}
+The interval is the whole range \eqn{[0, 1]} when
+\eqn{\alpha_t \le 0}, and also at \eqn{t = 1}, when there are no
+earlier scores. It is empty when \eqn{\alpha_t \ge 1}; then
+\eqn{\mathrm{err}_t = 1}{err_t = 1} and the bounds are \code{NA}.
+The forecast rows of a lineage use the last level,
+\eqn{\alpha_{T+1}}, and all \eqn{T} scores of that lineage by the
+same rule. The predictions of the online sequence are the
+frequencies of the refitted model at the target date; the forecast
+rows are centered on the forecast median, which comes from a
+simulation. The refits use the engine and the pivot of \code{fit}
+and otherwise the default settings of \code{\link{fit_model}}
+(and the generation time of a \code{"piantham"} fit); an origin
+whose refit fails is left out. Data with several rows per date and
+lineage (locations) are not supported.
+
+What ACI guarantees is a property of the recorded online sequence,
+for any sequence of data and without distributional assumptions:
+\deqn{\Bigl| \frac{1}{T} \sum_{t=1}^{T} \mathrm{err}_t - \alpha
+  \Bigr| \le \frac{\max(\alpha_1, 1 - \alpha_1) + \gamma}
+  {\gamma T}}{|mean(err_t) - alpha| <= (max(alpha_1, 1 - alpha_1) + gamma) / (gamma T)}
+(Gibbs and Candes 2021, Proposition 4.1). The long-run frequency of
+misses of the one-step-ahead intervals of each lineage approaches
+\eqn{\alpha}. The bound is loose for short series: it is below
+\eqn{\alpha} only when \eqn{\gamma T} exceeds about
+\eqn{1 / \alpha}.
+
+ACI does not give the following. It makes no statement about the
+coverage probability of a single interval, and it gives no
+finite-sample coverage for the returned forecast: the forecast
+extends over several steps, while the scores and the bound concern
+one step ahead. Lineage frequencies over time are not exchangeable,
+so the coverage result for split conformal prediction does not
+apply either. The procedure reaches its long-run miss frequency by
+widening the interval after misses. With the default
+\code{ci_level} and \code{gamma}, a miss lowers \eqn{\alpha_t} by
+0.0475 and a covered step raises it by 0.0025, so two misses close
+together give \eqn{\alpha_t \le 0} and the interval \eqn{[0, 1]}
+until enough covered steps have followed. A short series can
+therefore end with whole-range intervals for some lineages.
 }
 \examples{
 \donttest{
@@ -73,6 +174,10 @@ sim <- simulate_dynamics(n_lineages = 3,
 fit <- fit_model(sim, engine = "mlr")
 fc_conf <- conformal_forecast(fit, sim, horizon = 21)
 fc_conf
+
+# Adaptive conformal inference; the online sequence is kept
+fc_aci <- conformal_forecast(fit, sim, horizon = 21, method = "aci")
+attr(fc_aci, "aci")$final
 }
 
 }

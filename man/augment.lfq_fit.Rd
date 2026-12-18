@@ -4,7 +4,7 @@
 \alias{augment.lfq_fit}
 \title{Augment data with fitted values from an lfq_fit object}
 \usage{
-augment.lfq_fit(x, ...)
+\method{augment}{lfq_fit}(x, ...)
 }
 \arguments{
 \item{x}{An \code{lfq_fit} object.}
@@ -16,12 +16,18 @@ A tibble with columns: \code{.date}, \code{.lineage}, \code{.fitted_freq},
 \code{.observed}, \code{.pearson_resid}.
 }
 \description{
-Augment data with fitted values from an lfq_fit object
+Returns the fitted and observed frequencies and the Pearson
+residuals of the model, one row per lineage and date.
+}
+\details{
+This is a method for the \code{\link[generics:augment]{generics::augment()}} generic, which
+lineagefreq re-exports. The function can also be called by its
+full name, \code{augment.lfq_fit(fit)}.
 }
 \examples{
 sim <- simulate_dynamics(n_lineages = 3,
   advantages = c("A" = 1.2, "B" = 0.8), seed = 1)
 fit <- fit_model(sim)
-augment.lfq_fit(fit)
+augment(fit)
 
 }

@@ -9,7 +9,7 @@ If you find a bug, please [open an issue](https://github.com/CuiweiG/lineagefreq
 with a minimal reproducible example. The [reprex](https://reprex.tidyverse.org/)
 package is the preferred way to create one. Include:
 
-- A brief description of the expected vs. actual behaviour
+- A brief description of the expected vs. actual behavior
 - A reprex that demonstrates the problem
 - Output of `sessionInfo()` or `devtools::session_info()`
 

@@ -189,7 +189,7 @@ score_forecasts <- function(bt,
 
 #' Compare model engines from backtest scores
 #'
-#' Summarises and ranks engines across horizons based on forecast
+#' Summarizes and ranks engines across horizons based on forecast
 #' accuracy scores.
 #'
 #' @param scores Output of [score_forecasts()].

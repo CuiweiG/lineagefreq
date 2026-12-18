@@ -96,7 +96,7 @@ simulate_dynamics <- function(n_lineages    = 4L,
     probs <- exp(lp - log_sum_exp(lp))
     freq_mat[t, ] <- probs
 
-    # Ensure strictly positive + normalised
+    # Ensure strictly positive + normalized
     probs <- pmax(probs, .Machine$double.eps)
     probs <- probs / sum(probs)
 

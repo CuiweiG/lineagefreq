@@ -35,8 +35,14 @@ components:
 \item{reliability}{Tibble with \code{nominal}, \code{observed}
 coverage at each level.}
 \item{ks_test}{List with \code{statistic} and \code{p_value}
-from the Kolmogorov-Smirnov test for uniformity.}
+from the Kolmogorov-Smirnov test for uniformity, and
+\code{ties}, the number of PIT values that repeat an earlier
+one. When \code{ties} is positive the p-value is the asymptotic
+one and only approximate.}
 \item{n}{Integer; number of forecast-observation pairs used.}
+\item{n_excluded}{Integer; number of pairs left out because no
+PIT value is defined for them: the prediction interval has zero
+width or a value is missing.}
 }
 }
 \description{
@@ -56,6 +62,13 @@ the PIT is computed as
 where \eqn{\hat{y}} is the predicted median, \eqn{\hat{\sigma}}
 is derived from the prediction interval width, and \eqn{\Phi} is
 the standard normal CDF.
+
+A pair whose prediction interval has zero width, as for a lineage
+forecast at frequency zero, has no spread, so no PIT value is
+defined; such pairs, and pairs with a missing value, are left out
+and counted in \code{n_excluded}. When PIT values are tied, the
+Kolmogorov-Smirnov p-value comes from the asymptotic distribution
+and is approximate.
 
 The reliability diagram plots observed coverage against nominal
 coverage at levels 10 through 90 percent. Perfect calibration

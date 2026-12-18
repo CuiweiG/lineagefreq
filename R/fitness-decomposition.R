@@ -5,48 +5,100 @@
 #' naive population) and immune escape (additional fitness gained
 #' from evading population immunity). This decomposition follows the
 #' framework of Figgins and Bedford (2025), where the effective
-#' fitness of lineage \eqn{v} is modelled as
+#' fitness of lineage \eqn{v} is modeled as
 #' \eqn{f_v(t) = \beta_v \cdot (1 - \pi_v(t))}
 #' with \eqn{\beta_v} representing intrinsic transmissibility and
-#' \eqn{\pi_v(t)} the proportion of the population with neutralising
+#' \eqn{\pi_v(t)} the proportion of the population with neutralizing
 #' immunity against \eqn{v}.
 #'
 #' @param fit An \code{lfq_fit} object from \code{\link{fit_model}}.
 #' @param landscape An \code{immune_landscape} object from
 #'   \code{\link{immune_landscape}}.
-#' @param generation_time Generation time in days (required for
-#'   converting growth rates to reproduction numbers).
+#' @param generation_time Mean generation time in days. It links the
+#'   growth rates of the fit to reproduction numbers (see Details).
 #'
 #' @return A \code{fitness_decomposition} object (S3 class) with
 #'   components:
 #'   \describe{
-#'     \item{decomposition}{Tibble with columns: \code{lineage},
-#'       \code{observed_advantage} (total growth rate), \code{beta}
-#'       (intrinsic transmissibility), \code{escape_contribution}
-#'       (immune escape component), \code{transmissibility_fraction}
-#'       (proportion due to intrinsic fitness),
-#'       \code{escape_fraction} (proportion due to immune escape).}
+#'     \item{decomposition}{Tibble with one row per lineage and the
+#'       columns below. The three components are growth rates
+#'       relative to the pivot of the fit, per \code{time_scale} days
+#'       of the fit (7 for the built-in engines), and satisfy
+#'       \code{observed_advantage = beta + escape_contribution}.
+#'       \describe{
+#'         \item{\code{lineage}}{Lineage name.}
+#'         \item{\code{observed_advantage}}{Fitted growth rate
+#'           \eqn{\delta_v}; 0 for the pivot.}
+#'         \item{\code{beta}}{Intrinsic transmissibility component,
+#'           \eqn{(s / g) \log(\beta_v / \beta_{\text{ref}})}, obtained
+#'           as the remainder.}
+#'         \item{\code{escape_contribution}}{Immune escape component,
+#'           positive for a lineage that meets less immunity than the
+#'           pivot.}
+#'         \item{\code{transmissibility_fraction},
+#'           \code{escape_fraction}}{Absolute values of \code{beta}
+#'           and of \code{escape_contribution}, each divided by the
+#'           sum of the two absolute values. They add up to 1, and
+#'           are shares of the advantage only when the two
+#'           components have the same sign. When both components
+#'           are zero the two fractions are 0.5. \code{NA} for the
+#'           pivot.}
+#'       }}
 #'     \item{fit}{The input lfq_fit object.}
 #'     \item{landscape}{The input immune_landscape.}
 #'     \item{generation_time}{Generation time used.}
 #'   }
 #'
 #' @details
-#' The decomposition proceeds as follows. For each non-pivot
-#' lineage, the observed growth rate \eqn{\delta_v} from the MLR
-#' fit is taken as the total fitness difference relative to the
-#' reference. The immune escape component is estimated from the
-#' immunity differential:
-#' \deqn{\text{escape}_v = -\log(1 - \bar{\pi}_v) + \log(1 - \bar{\pi}_{\text{ref}})}
-#' where \eqn{\bar{\pi}_v} is the mean population immunity against
-#' lineage \eqn{v} over the fitted period. The intrinsic
-#' transmissibility component is the residual:
-#' \deqn{\beta_v = \delta_v - \text{escape}_v}
+#' The effective fitness \eqn{f_v(t)} is read as the effective
+#' reproduction number of lineage \eqn{v},
+#' \eqn{R_v(t) = \beta_v S_v(t)} with susceptible fraction
+#' \eqn{S_v(t) = 1 - \pi_v(t)}, so that relative to the pivot
+#' lineage of the fit
+#' \deqn{\log\frac{R_v(t)}{R_{\text{ref}}(t)} =
+#'   \log\frac{\beta_v}{\beta_{\text{ref}}} +
+#'   \log\frac{S_v(t)}{S_{\text{ref}}(t)}.}
+#' The package relates the growth rate \eqn{\delta_v} of a fit to
+#' the relative reproduction number by
+#' \eqn{R_v / R_{\text{ref}} = \exp(\delta_v \, g / s)}, where
+#' \eqn{g} is the generation time and \eqn{s} the \code{time_scale}
+#' of the fit, both in days (see \code{\link{growth_advantage}}).
+#' Multiplying the identity by \eqn{s / g} and averaging over the
+#' fitted period gives the decomposition on the scale of the fitted
+#' growth rate:
+#' \deqn{\delta_v = \frac{s}{g} \log\frac{\beta_v}{\beta_{\text{ref}}}
+#'   + \text{escape}_v, \qquad
+#'   \text{escape}_v = \frac{s}{g} \,
+#'   \overline{\log\frac{S_v}{S_{\text{ref}}}}.}
+#' The escape component is computed from the landscape, the bar
+#' denoting the mean over its dates within the fitted period, and
+#' the intrinsic component \code{beta} is
+#' \eqn{\delta_v - \text{escape}_v}. A lineage that meets less
+#' immunity than the pivot (\eqn{S_v > S_{\text{ref}}}) has a
+#' positive escape component. To express a component as a ratio of
+#' reproduction numbers, use \code{exp(component * generation_time /
+#' time_scale)}; the two ratios multiply to the relative
+#' reproduction number of \code{\link{growth_advantage}}.
 #'
-#' When cross-immunity data are available in the landscape object,
-#' effective immunity against each lineage is computed as the
-#' weighted sum of immunity sources, discounted by the cross-immunity
-#' matrix.
+#' The fit has one growth rate per lineage for the whole period.
+#' If immunity is constant over the period the decomposition is
+#' exact under the model. If immunity changes, \eqn{\delta_v} is an
+#' average of a growth rate that changes over time, and \code{beta}
+#' equals \eqn{(s / g) \log(\beta_v / \beta_{\text{ref}})} only to
+#' the extent that this average weights the dates equally.
+#'
+#' Only immunity estimates dated within the fitted period are used.
+#' Several estimates for the same lineage and date are averaged.
+#' Susceptible fractions below 0.01 are set to 0.01. A lineage of
+#' the fit without an estimate in the period gets \code{NA}
+#' components, with a warning; the call fails if this is the pivot.
+#'
+#' When the landscape holds a cross-immunity matrix \eqn{C}, the
+#' immunity against lineage \eqn{j} on a date is taken as
+#' \eqn{\min(1, \sum_i \pi_i C_{ij})}, the sum running over the
+#' lineages of the landscape. A date enters this calculation only
+#' if every lineage with a non-zero weight \eqn{C_{ij}} has an
+#' estimate on it.
 #'
 #' @references
 #' Figgins MD, Bedford T (2025). Jointly modeling variant frequencies
@@ -55,7 +107,7 @@
 #'
 #' @seealso \code{\link{immune_landscape}} for constructing the
 #'   immunity input, \code{\link{selective_pressure}} for
-#'   population-level early warning signals.
+#'   population-level summaries of the growth rates.
 #'
 #' @examples
 #' \donttest{
@@ -98,7 +150,6 @@ fitness_decomposition <- function(fit, landscape, generation_time) {
   # Get growth rates
   deltas <- fit$growth_rates
 
-  # Compute mean immunity per lineage over the fitted period
   imm_est <- landscape$estimates
 
   # Match lineages between fit and landscape
@@ -109,42 +160,91 @@ fitness_decomposition <- function(fit, landscape, generation_time) {
     )
   }
 
-  mean_immunity <- vapply(lineages, function(lin) {
-    sub <- imm_est[imm_est$lineage == lin, ]
-    if (nrow(sub) == 0L) return(0)
-    mean(sub$immunity, na.rm = TRUE)
-  }, numeric(1L))
-
-  # Apply cross-immunity if available
-  if (!is.null(landscape$cross_immunity)) {
-    xim <- landscape$cross_immunity
-    # Effective immunity: sum over source lineages weighted by cross-immunity
-    eff_immunity <- vapply(lineages, function(target) {
-      if (!target %in% rownames(xim)) return(mean_immunity[target])
-      sources <- intersect(names(mean_immunity), colnames(xim))
-      weights <- xim[sources, target]
-      sum(mean_immunity[sources] * weights)
-    }, numeric(1L))
-    mean_immunity <- pmin(eff_immunity, 1)
+  # Immunity estimates dated within the fitted period
+  period <- fit$date_range
+  imm_est <- imm_est[!is.na(imm_est$immunity) & !is.na(imm_est$date), ]
+  if (!is.null(period)) {
+    imm_est <- imm_est[imm_est$date >= period[1] &
+                         imm_est$date <= period[2], ]
+  }
+  period_txt <- if (is.null(period)) {
+    "the landscape"
+  } else {
+    paste0("the fitted period (", format(period[1]), " to ",
+           format(period[2]), ")")
   }
 
-  # Decomposition
-  # Effective susceptibility: S_v = 1 - pi_v
-  # Escape component: differential susceptibility in log space
-  # escape_v = -log(S_v) + log(S_ref) = log(S_ref / S_v)
-  s_ref <- 1 - mean_immunity[pivot]
-  s_ref <- max(s_ref, 0.01)  # floor to avoid log(0)
+  if (nrow(imm_est) == 0L) {
+    cli::cli_abort(
+      "{.arg landscape} has no immunity estimate within {period_txt}."
+    )
+  }
 
+  # Immunity by date (rows) and lineage of the landscape (columns);
+  # NA where a lineage has no estimate on a date
+  imm_dates <- sort(unique(as.character(imm_est$date)))
+  imm_mat <- matrix(
+    NA_real_, nrow = length(imm_dates), ncol = length(landscape$lineages),
+    dimnames = list(imm_dates, landscape$lineages)
+  )
+  by_cell <- tapply(imm_est$immunity,
+                    list(as.character(imm_est$date), imm_est$lineage),
+                    mean)
+  imm_mat[rownames(by_cell), colnames(by_cell)] <- by_cell
+
+  # Apply cross-immunity if available: the immunity against a target
+  # lineage on a date is the sum over source lineages of their
+  # immunity times the cross-immunity weight. Sources with weight 0
+  # do not need an estimate on that date.
+  if (!is.null(landscape$cross_immunity)) {
+    xim <- landscape$cross_immunity
+    eff_mat <- imm_mat
+    for (target in colnames(imm_mat)) {
+      weights <- xim[colnames(imm_mat), target]
+      sources <- weights != 0
+      eff_mat[, target] <- drop(
+        imm_mat[, sources, drop = FALSE] %*% weights[sources]
+      )
+    }
+    imm_mat <- pmin(eff_mat, 1)
+  }
+
+  # Mean log susceptible fraction per lineage of the fit, with
+  # S_v = 1 - pi_v and a floor to avoid log(0)
+  log_s_all <- colMeans(log(pmax(1 - imm_mat, 0.01)), na.rm = TRUE)
+  log_s <- stats::setNames(unname(log_s_all[lineages]), lineages)
+  log_s[is.nan(log_s)] <- NA_real_
+
+  if (is.na(log_s[pivot])) {
+    cli::cli_abort(
+      "No immunity estimate for the pivot {.val {pivot}} within {period_txt}."
+    )
+  }
+  no_est <- non_pivot[is.na(log_s[non_pivot])]
+  if (length(no_est) > 0L) {
+    cli::cli_warn(
+      c("No immunity estimate for {.val {no_est}} within {period_txt}.",
+        "i" = "Components that need it are returned as {.code NA}.")
+    )
+  }
+
+  # Decomposition on the scale of the fitted growth rate. With
+  # R_v / R_ref = exp(delta_v * tau) and R_v = beta_v * S_v:
+  #   delta_v = log(beta_v / beta_ref) / tau + log(S_v / S_ref) / tau
+  # The second term is the escape component: positive when lineage v
+  # meets less immunity than the pivot.
   rows <- list()
   for (lin in non_pivot) {
-    delta <- deltas[lin]
-    s_v <- max(1 - mean_immunity[lin], 0.01)
+    delta <- unname(deltas[lin])
 
-    escape_component <- log(s_ref / s_v) * tau
+    escape_component <- unname(log_s[lin] - log_s[pivot]) / tau
     intrinsic_component <- delta - escape_component
 
     total_abs <- abs(intrinsic_component) + abs(escape_component)
-    if (total_abs < 1e-10) {
+    if (is.na(total_abs)) {
+      trans_frac <- NA_real_
+      esc_frac   <- NA_real_
+    } else if (total_abs < 1e-10) {
       trans_frac <- 0.5
       esc_frac   <- 0.5
     } else {
@@ -193,6 +293,9 @@ print.fitness_decomposition <- function(x, ...) {
   cli::cli_text(
     "Pivot: {x$fit$pivot}  |  Generation time: {x$generation_time} days"
   )
+  cli::cli_text(
+    "Components are growth rates per {x$fit$time_scale} days, relative to the pivot"
+  )
   cat("\n")
   d <- x$decomposition[!is.na(x$decomposition$transmissibility_fraction), ]
   for (i in seq_len(nrow(d))) {
@@ -207,10 +310,18 @@ print.fitness_decomposition <- function(x, ...) {
 
 #' Tidy a fitness decomposition
 #'
+#' Returns the decomposition table of a \code{fitness_decomposition}
+#' object.
+#'
+#' This is a method for the \code{\link[generics]{tidy}} generic,
+#' which lineagefreq re-exports. The function can also be called by
+#' its full name, \code{tidy.fitness_decomposition(x)}.
+#'
 #' @param x A \code{fitness_decomposition} object.
 #' @param ... Unused.
 #' @return A tibble with the decomposition results.
 #' @export
+#' @export tidy.fitness_decomposition
 tidy.fitness_decomposition <- function(x, ...) {
   x$decomposition
 }

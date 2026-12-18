@@ -45,7 +45,7 @@ estimates the number of surveillance periods (weeks) until the
 probability of detection exceeds a specified threshold.
 }
 \details{
-At each period \eqn{t}, the variant prevalence is modelled as
+At each period \eqn{t}, the variant prevalence is modeled as
 logistic growth: \eqn{p(t) = p_0 \cdot r^t / (1 - p_0 +
 p_0 \cdot r^t)} where \eqn{r} is the per-period growth rate.
 The probability of detecting at least \eqn{k} sequences in

@@ -83,3 +83,39 @@ test_that("CAPS radius widens with horizon when R decreases", {
     expect_true(radii[length(radii)] >= radii[1] - 0.01)
   }
 })
+
+test_that("CAPS and its split conformal comparison use an order statistic", {
+  dat <- lineagefreq::cdc_ba2_transition
+  x   <- lfq_data(dat, lineage = lineage, date = date, count = count)
+  fit <- fit_model(x, engine = "mlr")
+  set.seed(5)
+  bt  <- backtest(x, engines = "mlr", horizons = 14L, min_train = 42L)
+
+  # caps_forecast() calibrates on its own backtest; give it this one
+  local_mocked_bindings(backtest = function(...) bt)
+  caps <- suppressMessages(
+    caps_forecast(fit, x, horizons = 14L, alpha = 0.2)
+  )
+
+  err <- abs(bt$predicted - bt$observed)[bt$horizon == 14L]
+  err <- sort(err)
+  n   <- length(err)
+  # ceiling(0.8 * (n + 1)) in whole numbers
+  rank <- ceiling(4 * (n + 1) / 5)
+  expect_lte(rank, n)
+  expect_equal(caps$params[["14"]]$n_cal, n)
+  expect_equal(caps$params[["14"]]$q_base, err[rank])
+
+  # evaluate_caps(): the first 60% of the origins calibrate
+  origins <- sort(unique(bt$origin_date))
+  n_first <- floor(0.6 * length(origins))
+  cal  <- bt[bt$origin_date %in% origins[seq_len(n_first)], ]
+  test <- bt[bt$origin_date %in% origins[-seq_len(n_first)], ]
+  cal_err <- sort(abs(cal$predicted - cal$observed))
+  n_c     <- length(cal_err)
+  q       <- cal_err[min(ceiling(4 * (n_c + 1) / 5), n_c)]
+  width   <- mean(pmin(1, test$predicted + q) - pmax(0, test$predicted - q))
+
+  ev <- evaluate_caps(caps, bt)
+  expect_equal(ev$conf_width, width)
+})

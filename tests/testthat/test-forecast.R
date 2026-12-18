@@ -83,3 +83,70 @@ test_that("autoplot.lfq_fit works for all types", {
     autoplot(fit, type = "advantage", generation_time = 5), "gg"
   )
 })
+
+test_that("a horizon shorter than the data spacing gives the requested date", {
+  sim <- simulate_dynamics(n_lineages = 3,
+    advantages = c("A" = 1.3, "B" = 0.9),
+    n_timepoints = 12, seed = 3)
+  fit <- fit_model(sim, engine = "mlr")
+  expect_equal(unique(diff(sort(unique(sim$.date)))),
+               as.difftime(7, units = "days"))
+  last <- max(sim$.date)
+
+  for (h in c(1L, 3L, 6L)) {
+    fc  <- forecast(fit, horizon = h, n_sim = 200L)
+    fut <- fc[fc$.type == "forecast", ]
+    expect_equal(unique(fut$.date), last + h, info = paste("horizon", h))
+    expect_equal(nrow(fut), 3L)
+    expect_equal(sum(fut$.median), 1, tolerance = 0.05)
+    expect_true(all(fut$.lower <= fut$.median & fut$.median <= fut$.upper))
+  }
+
+  # A horizon of one interval or more keeps the spacing of the data
+  fut7  <- forecast(fit, horizon = 7L, n_sim = 200L)
+  fut7  <- fut7[fut7$.type == "forecast", ]
+  expect_equal(unique(fut7$.date), last + 7)
+  fut16 <- forecast(fit, horizon = 16L, n_sim = 200L)
+  fut16 <- fut16[fut16$.type == "forecast", ]
+  expect_equal(unique(fut16$.date), last + c(7, 14))
+})
+
+test_that("a forecast can be made for one date, on the spacing or off it", {
+  sim <- simulate_dynamics(n_lineages = 3,
+    advantages = c("A" = 1.3, "B" = 0.9),
+    n_timepoints = 12, seed = 3)
+  fit  <- fit_model(sim, engine = "mlr")
+  last <- max(sim$.date)
+
+  # A date that forecast() gives: its rows, from the same random
+  # numbers
+  for (h in c(3L, 7L, 21L)) {
+    set.seed(4)
+    fc  <- forecast(fit, horizon = h)
+    ref <- fc[fc$.type == "forecast" & fc$.date == last + h, ]
+    set.seed(4)
+    at  <- .forecast_at(fit, last + h)
+    at  <- at[match(ref$.lineage, at$.lineage), ]
+    expect_equal(at$.date, ref$.date, info = paste("horizon", h))
+    expect_identical(at$.median, ref$.median)
+    expect_identical(at$.lower, ref$.lower)
+    expect_identical(at$.upper, ref$.upper)
+  }
+
+  # A date between two of them: around the frequencies of the model
+  # on that day
+  set.seed(4)
+  off <- .forecast_at(fit, last + 10L)
+  off <- off[match(fit$lineages, off$.lineage), ]
+  expect_equal(off$.date, rep(last + 10L, 3L))
+  t_val   <- as.numeric(last + 10L - min(fit$date_range)) / fit$time_scale
+  log_num <- fit$intercepts[fit$lineages] +
+    fit$growth_rates[fit$lineages] * t_val
+  freq    <- unname(exp(log_num - log_sum_exp(log_num)))
+  expect_lt(max(abs(off$.median - freq)), 0.03)
+  expect_true(all(off$.lower <= off$.median & off$.median <= off$.upper))
+
+  # forecast() itself keeps to the spacing of the fitted dates
+  fc10 <- forecast(fit, horizon = 10L, n_sim = 200L)
+  expect_equal(unique(fc10$.date[fc10$.type == "forecast"]), last + 7)
+})

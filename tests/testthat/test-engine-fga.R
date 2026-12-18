@@ -1,3 +1,8 @@
+test_that("lfq_stan_available() returns TRUE or FALSE without a warning", {
+  expect_no_warning(avail <- lfq_stan_available())
+  expect_true(is.logical(avail) && length(avail) == 1L && !is.na(avail))
+})
+
 test_that("FGA engine requires CmdStan", {
   skip_if(lfq_stan_available(),
           "Skipping: CmdStan IS available, testing error path not possible")

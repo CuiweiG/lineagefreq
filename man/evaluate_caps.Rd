@@ -53,10 +53,12 @@ simultaneous across lineages.
 \item Parametric: \code{lower} and \code{upper} as stored in
 \code{bt}. \code{backtest()} computes 95\% intervals, so these
 match the nominal level only when \code{alpha} is 0.05.
-\item Split conformal: \code{predicted} plus or minus the quantile
-of the absolute calibration errors at level
-\eqn{\min(1, \lceil (1 - \alpha)(n + 1) \rceil / n)}{min(1, ceiling((1 - alpha)(n + 1)) / n)},
-clipped to \eqn{[0, 1]}.
+\item Split conformal: \code{predicted} plus or minus the
+\eqn{k}-th smallest of the \eqn{n} absolute calibration errors,
+with
+\eqn{k = \lceil (1-\alpha)(n+1) \rceil}{k = ceiling((1-alpha)(n+1))}
+(the largest error when \eqn{k} exceeds \eqn{n}), clipped to
+\eqn{[0, 1]}.
 \item CAPS: \code{predicted} plus or minus \code{r_base * psi_K}
 from \code{caps}, clipped to \eqn{[0, 1]}.
 }

@@ -27,7 +27,7 @@
 #'
 #' \strong{Platt scaling:} Fits a logistic regression of the form
 #' \eqn{P(\text{covered}) = \text{logit}^{-1}(a \cdot z + b)}
-#' where \eqn{z} is the standardised residual, and uses the fitted
+#' where \eqn{z} is the standardized residual, and uses the fitted
 #' model to adjust prediction interval widths.
 #'
 #' Both methods require a backtest object with sufficient data to
@@ -132,7 +132,7 @@ recalibrate <- function(forecast_obj, bt,
 
 #' Platt scaling recalibration factor
 #'
-#' Fits logistic regression on standardised residuals and derives
+#' Fits logistic regression on standardized residuals and derives
 #' the scaling factor.
 #' @noRd
 .platt_recalibrate <- function(z) {

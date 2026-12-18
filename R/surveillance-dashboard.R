@@ -3,7 +3,7 @@
 #' Produces a multi-panel display combining calibration diagnostics,
 #' detection power, estimation quality, and current variant landscape
 #' into a single figure suitable for weekly surveillance reports.
-#' Designed for programme managers rather than statisticians.
+#' Designed for program managers rather than statisticians.
 #'
 #' @param fit An \code{lfq_fit} object from \code{\link{fit_model}}.
 #' @param data The \code{lfq_data} object used for fitting.

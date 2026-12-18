@@ -25,8 +25,14 @@
 #'     \item{reliability}{Tibble with \code{nominal}, \code{observed}
 #'       coverage at each level.}
 #'     \item{ks_test}{List with \code{statistic} and \code{p_value}
-#'       from the Kolmogorov-Smirnov test for uniformity.}
+#'       from the Kolmogorov-Smirnov test for uniformity, and
+#'       \code{ties}, the number of PIT values that repeat an earlier
+#'       one. When \code{ties} is positive the p-value is the asymptotic
+#'       one and only approximate.}
 #'     \item{n}{Integer; number of forecast-observation pairs used.}
+#'     \item{n_excluded}{Integer; number of pairs left out because no
+#'       PIT value is defined for them: the prediction interval has zero
+#'       width or a value is missing.}
 #'   }
 #'
 #' @details
@@ -39,6 +45,13 @@
 #' where \eqn{\hat{y}} is the predicted median, \eqn{\hat{\sigma}}
 #' is derived from the prediction interval width, and \eqn{\Phi} is
 #' the standard normal CDF.
+#'
+#' A pair whose prediction interval has zero width, as for a lineage
+#' forecast at frequency zero, has no spread, so no PIT value is
+#' defined; such pairs, and pairs with a missing value, are left out
+#' and counted in \code{n_excluded}. When PIT values are tied, the
+#' Kolmogorov-Smirnov p-value comes from the asymptotic distribution
+#' and is approximate.
 #'
 #' The reliability diagram plots observed coverage against nominal
 #' coverage at levels 10 through 90 percent. Perfect calibration
@@ -112,16 +125,20 @@ calibrate.lfq_forecast <- function(x, observed = NULL, n_bins = 10L) {
 #' Compute PIT values from prediction intervals
 #'
 #' Assumes the forecast distribution is approximately Gaussian,
-#' centred on the predicted median with scale derived from the
+#' centered on the predicted median with scale derived from the
 #' prediction interval width.
 #' @noRd
 .compute_pit <- function(observed, predicted, lower, upper) {
   # Derive implied standard deviation from the 95% interval
   # width = 2 * z_{0.975} * sigma => sigma = width / (2 * 1.96)
+  # An interval of zero width has no spread, so the PIT is undefined;
+  # a missing bound or observation also gives NA.
   width <- upper - lower
-  sigma <- pmax(width / (2 * stats::qnorm(0.975)), 1e-10)
-  z <- (observed - predicted) / sigma
-  stats::pnorm(z)
+  sigma <- width / (2 * stats::qnorm(0.975))
+  ok <- is.finite(sigma) & sigma > 0
+  pit <- rep(NA_real_, length(sigma))
+  pit[ok] <- stats::pnorm((observed[ok] - predicted[ok]) / sigma[ok])
+  pit
 }
 
 
@@ -129,6 +146,14 @@ calibrate.lfq_forecast <- function(x, observed = NULL, n_bins = 10L) {
 #' @noRd
 .build_calibration_report <- function(pit, n_bins) {
 
+  n_excluded <- sum(is.na(pit))
+  pit <- pit[!is.na(pit)]
+  if (length(pit) == 0L) {
+    cli::cli_abort(c(
+      "No PIT value can be computed.",
+      "i" = "Each pair has a zero-width interval or a missing value."
+    ))
+  }
   n <- length(pit)
 
   # PIT histogram
@@ -155,8 +180,14 @@ calibrate.lfq_forecast <- function(x, observed = NULL, n_bins = 10L) {
     observed = observed_cov
   )
 
-  # KS test for uniformity
-  ks <- stats::ks.test(pit, "punif")
+  # KS test for uniformity. The exact test assumes no ties, so when PIT
+  # values are tied the asymptotic p-value is used and the ties counted.
+  ties <- sum(duplicated(pit))
+  ks <- if (ties > 0L) {
+    suppressWarnings(stats::ks.test(pit, "punif", exact = FALSE))
+  } else {
+    stats::ks.test(pit, "punif")
+  }
 
   structure(
     list(
@@ -164,8 +195,10 @@ calibrate.lfq_forecast <- function(x, observed = NULL, n_bins = 10L) {
       pit_histogram = pit_hist,
       reliability   = reliability,
       ks_test       = list(statistic = unname(ks$statistic),
-                           p_value   = ks$p.value),
-      n             = n
+                           p_value   = ks$p.value,
+                           ties      = ties),
+      n             = n,
+      n_excluded    = n_excluded
     ),
     class = "calibration_report"
   )
@@ -176,9 +209,19 @@ calibrate.lfq_forecast <- function(x, observed = NULL, n_bins = 10L) {
 print.calibration_report <- function(x, ...) {
   cli::cli_h3("Calibration report")
   cli::cli_text("{x$n} forecast-observation pairs")
+  if (isTRUE(x$n_excluded > 0)) {
+    cli::cli_text(
+      "{x$n_excluded} pair{?s} left out (zero-width interval or missing value)"
+    )
+  }
   cli::cli_text(
     "KS test for PIT uniformity: D = {round(x$ks_test$statistic, 4)}, p = {format.pval(x$ks_test$p_value, digits = 3)}"
   )
+  if (isTRUE(x$ks_test$ties > 0)) {
+    cli::cli_text(
+      "The p-value is approximate ({x$ks_test$ties} tied PIT value{?s})."
+    )
+  }
 
   # Summary of coverage calibration
   rel <- x$reliability

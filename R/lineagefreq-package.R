@@ -59,7 +59,7 @@ utils::globalVariables(c("lineage", "count", "date", "variant",
 utils::globalVariables(c(
   ".date", ".lineage", ".lower", ".lower_joint", ".lower_marginal",
   ".upper", ".upper_joint", ".upper_marginal", "aci", "cov_aci",
-  "cov_param", "cov_static", "coverage", "covered_param",
+  "cov_param", "cov_static", "coverage", "covered_aci", "covered_param",
   "covered_static", "cum_aci", "cum_param", "cum_static", "horizon",
   "joint_wider", "lower_aci", "lower_param", "lower_static", "method",
   "observed", "origin_date", "radius", "radius_aci", "radius_static",

@@ -44,7 +44,7 @@
 #' \code{immune_landscape()} accepts any of these as input. The
 #' critical requirement is that immunity is expressed on a 0--1
 #' scale representing the proportion of the population with
-#' neutralising protection against each lineage at each time point.
+#' neutralizing protection against each lineage at each time point.
 #'
 #' @seealso \code{\link{fitness_decomposition}} for downstream
 #'   analysis.

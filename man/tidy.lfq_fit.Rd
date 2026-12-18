@@ -4,7 +4,7 @@
 \alias{tidy.lfq_fit}
 \title{Tidy an lfq_fit object}
 \usage{
-tidy.lfq_fit(x, conf.int = TRUE, conf.level = 0.95, ...)
+\method{tidy}{lfq_fit}(x, conf.int = TRUE, conf.level = 0.95, ...)
 }
 \arguments{
 \item{x}{An \code{lfq_fit} object.}
@@ -17,16 +17,24 @@ tidy.lfq_fit(x, conf.int = TRUE, conf.level = 0.95, ...)
 }
 \value{
 A tibble with columns: \code{lineage}, \code{term}, \code{estimate},
-\code{std.error}, \code{conf.low}, \code{conf.high}.
+\code{std.error}, \code{conf.low}, \code{conf.high}. The standard errors come
+from the covariance matrix of the fit, so they include the
+dispersion factor of a fit with \code{ci_method = "quasi"}.
 }
 \description{
 Converts model results to a tidy tibble, compatible with the
 broom package ecosystem.
 }
+\details{
+This is a method for the \code{\link[generics:tidy]{generics::tidy()}} generic, which
+lineagefreq re-exports, so \code{tidy(fit)} works with lineagefreq
+alone as well as with broom attached. The function can also be
+called by its full name, \code{tidy.lfq_fit(fit)}.
+}
 \examples{
 sim <- simulate_dynamics(n_lineages = 3,
   advantages = c("A" = 1.2, "B" = 0.8), seed = 1)
 fit <- fit_model(sim)
-tidy.lfq_fit(fit)
+tidy(fit)
 
 }

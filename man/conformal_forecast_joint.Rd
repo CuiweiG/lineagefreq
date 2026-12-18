@@ -59,7 +59,11 @@ space, which respects the geometry of the simplex (Aitchison, 1986).
 
 The prediction region is the set of all compositions within
 Aitchison distance \eqn{r} of the point forecast, where \eqn{r}
-is the \eqn{(1-\alpha)(1+1/n)} quantile of calibration distances.
+is the \eqn{k}-th smallest of the \eqn{n} calibration distances,
+with
+\eqn{k = \lceil (1-\alpha)(n+1) \rceil}{k = ceiling((1 - alpha)(n + 1))}
+(the largest distance when \eqn{k} exceeds \eqn{n}, which is
+smaller than split conformal prediction asks for).
 Marginal intervals are obtained by projecting this region onto
 each coordinate axis, then intersecting with \eqn{[0, 1]}.
 }

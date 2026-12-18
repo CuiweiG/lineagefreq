@@ -17,7 +17,11 @@
 \arguments{
 \item{object}{An \code{lfq_fit} object.}
 
-\item{horizon}{Number of days to forecast. Default 28 (4 weeks).}
+\item{horizon}{Number of days to forecast. Default 28 (4 weeks).
+Forecast dates continue the spacing of the fitted dates up to
+\code{horizon} days after the last one. If \code{horizon} is shorter than
+that spacing, the forecast is for the single date \code{horizon} days
+after the last fitted date.}
 
 \item{ci_level}{Confidence level for prediction intervals.
 Default 0.95.}

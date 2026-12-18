@@ -2,7 +2,7 @@
 % Please edit documentation in R/methods-print.R
 \name{summary.lfq_fit}
 \alias{summary.lfq_fit}
-\title{Summarise a lineage frequency model}
+\title{Summarize a lineage frequency model}
 \usage{
 \method{summary}{lfq_fit}(object, ...)
 }
@@ -15,7 +15,7 @@
 Invisibly returns \code{object}.
 }
 \description{
-Summarise a lineage frequency model
+Summarize a lineage frequency model
 }
 \examples{
 sim <- simulate_dynamics(n_lineages = 3,

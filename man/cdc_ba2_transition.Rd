@@ -5,25 +5,53 @@
 \alias{cdc_ba2_transition}
 \title{CDC SARS-CoV-2 variant proportions: BA.1 to BA.2 transition (US, 2022)}
 \format{
-A data frame with 150 rows and 4 columns:
+A data frame with 150 rows and 4 columns: 5 lineage groups
+on 30 dates, 7 days apart, from 2021-12-04 to 2022-06-25.
 \describe{
-\item{date}{Biweek ending date (Date).}
-\item{lineage}{Lineage name: BA.1, BA.2, BA.2.12.1, BA.4/5, Other.}
-\item{count}{Approximate sequence count per biweek (integer).}
-\item{proportion}{CDC weighted proportion estimate (numeric).}
+\item{date}{Week ending date (Date; Saturdays).}
+\item{lineage}{Lineage group (character): BA.1 (the source
+categories B.1.1.529, BA.1 and BA.1.1), BA.2, BA.2.12.1, BA.4/5
+(BA.4 and BA.5), Other (every other lineage of the source
+table).}
+\item{count}{Reconstructed sequence count per week (integer);
+the counts of a date add up to 8,000.}
+\item{proportion}{Share of the lineage group on the date
+(numeric, rounded to six decimals); the shares of a date add
+up to 1.}
 }
 }
 \source{
-CDC COVID Data Tracker (data.cdc.gov, public domain).
+CDC COVID Data Tracker, SARS-CoV-2 Variant Proportions.
+Dataset ID: jr58-6ysp.
+\url{https://data.cdc.gov/Laboratory-Surveillance/SARS-CoV-2-Variant-Proportions/jr58-6ysp}
+
+Public domain (U.S. Government Work, 17 USC 105).
 }
 \usage{
 cdc_ba2_transition
 }
 \description{
-Real surveillance data covering the Omicron BA.1 to BA.2 variant
-replacement in the United States, December 2021 through June 2022.
-This is one of the best-documented variant replacement events and
-serves as an independent validation dataset.
+Variant proportions from the CDC's national genomic surveillance
+program covering the Omicron BA.1 to BA.2 variant replacement in
+the United States, December 2021 through June 2022, with sequence
+counts reconstructed from the proportions. This is one of the
+best-documented variant replacement events and serves as an
+independent validation dataset.
+}
+\details{
+The data are weekly. They were built in the same way as
+\link{cdc_sarscov2_jn1}: the national weighted estimates were summed
+within the lineage groups listed below, over all rows of the source
+table for a date, and divided by their total for that date, which
+gives the \code{proportion} column. \code{count} is the share times a nominal
+total of 8,000, rounded, with the largest count of each date
+adjusted so that the counts of the date add up to exactly 8,000.
+
+Every date therefore has 8,000 sequences. This number was chosen
+for the reconstruction and is not the number of sequences behind
+the estimates. Standard errors and intervals of a model fitted to
+\code{count} follow from it, and say nothing about the precision of the
+CDC estimates.
 }
 \examples{
 data(cdc_ba2_transition)

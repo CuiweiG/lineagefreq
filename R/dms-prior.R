@@ -1,13 +1,13 @@
 #' Fit model with Deep Mutational Scanning priors
 #'
-#' A penalised multinomial logistic regression engine that
+#' A penalized multinomial logistic regression engine that
 #' incorporates Deep Mutational Scanning (DMS) escape scores as
 #' informative priors on variant fitness. This is valuable for
 #' early-emergence scenarios where a new lineage has few observed
 #' sequences but laboratory-measured phenotypic data (e.g., ACE2
 #' binding affinity, antibody escape) are available.
 #'
-#' The approach uses penalised maximum likelihood where the penalty
+#' The approach uses penalized maximum likelihood where the penalty
 #' is proportional to the squared difference between the estimated
 #' growth rate and the DMS-derived prior. This implements an
 #' empirical Bayes shrinkage: with abundant data, the penalty has
@@ -19,7 +19,7 @@
 #'   priors. Names correspond to lineage identifiers. Values are
 #'   on the log growth rate scale (positive = fitter than average).
 #'   Lineages not in the vector receive a prior of 0.
-#' @param lambda Regularisation strength (penalty weight). Default
+#' @param lambda Regularization strength (penalty weight). Default
 #'   1.0. Larger values pull estimates more strongly toward the DMS
 #'   prior. At \code{lambda = 0}, the result is identical to the
 #'   standard MLR engine.
@@ -31,7 +31,7 @@
 #'   functions (\code{forecast}, \code{growth_advantage}, etc.).
 #'
 #' @details
-#' The penalised log-likelihood is:
+#' The penalized log-likelihood is:
 #' \deqn{\ell_{\text{pen}}(\alpha, \delta) = \ell(\alpha, \delta) - \frac{\lambda}{2} \sum_v (\delta_v - \mu_v)^2}
 #' where \eqn{\ell} is the standard multinomial log-likelihood,
 #' \eqn{\delta_v} is the growth rate for lineage \eqn{v}, and
@@ -113,7 +113,7 @@ fit_dms_prior <- function(data,
     if (lin %in% names(dms_scores)) dms_scores[lin] else 0
   }, numeric(1L))
 
-  # Penalised negative log-likelihood
+  # Penalized negative log-likelihood
   nll_pen <- function(par) {
     alphas <- c(stats::setNames(0, pivot),
                 stats::setNames(par[seq_len(n_lin - 1L)], non_pivot))
@@ -148,7 +148,7 @@ fit_dms_prior <- function(data,
                  stats::setNames(opt$par[(n_lin - 1L) + seq_len(n_lin - 1L)],
                                  non_pivot))
 
-  # Variance-covariance from penalised Hessian
+  # Variance-covariance from penalized Hessian
   vcov_mat <- tryCatch({
     solve(opt$hessian)
   }, error = function(e) {

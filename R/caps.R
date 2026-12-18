@@ -66,10 +66,12 @@
 #' frequency) at that horizon are pooled over origins and lineages, and
 #' the radius is built in three steps.
 #' \enumerate{
-#'   \item \eqn{q(h)} is the empirical quantile of the \eqn{n} absolute
-#'     errors at level
-#'     \eqn{\min(1, \lceil (1 - \alpha)(n + 1) \rceil / n)}{min(1, ceiling((1 - alpha)(n + 1)) / n)},
-#'     as in split conformal prediction.
+#'   \item \eqn{q(h)} is the \eqn{k}-th smallest of the \eqn{n}
+#'     absolute errors, with
+#'     \eqn{k = \lceil (1-\alpha)(n+1) \rceil}{k = ceiling((1-alpha)(n+1))},
+#'     the order statistic of split conformal prediction. When
+#'     \eqn{k} exceeds \eqn{n} the largest error is used, which is
+#'     smaller than that rule asks for.
 #'   \item The variance ratio \eqn{\hat{R}(h)}{R(h)} divides the
 #'     variance implied by the 95% intervals of the backtest (their
 #'     half-width over 1.96, squared and averaged) by the mean squared
@@ -213,9 +215,7 @@ caps_forecast <- function(fit,
 
     # Conformal quantile
     n_cal   <- length(resids)
-    q_level <- min(ceiling((1 - alpha) * (n_cal + 1)) / n_cal, 1)
-    q_base  <- as.numeric(stats::quantile(abs(resids), probs = q_level,
-                                           na.rm = TRUE))
+    q_base  <- .conformal_quantile(abs(resids), alpha)
 
     # Adaptive strategy based on residual distribution shape
     skew_ratio <- mean(abs(resids)) / stats::median(abs(resids))
@@ -355,10 +355,12 @@ caps_forecast <- function(fit,
 #'   \item Parametric: \code{lower} and \code{upper} as stored in
 #'     \code{bt}. \code{backtest()} computes 95% intervals, so these
 #'     match the nominal level only when \code{alpha} is 0.05.
-#'   \item Split conformal: \code{predicted} plus or minus the quantile
-#'     of the absolute calibration errors at level
-#'     \eqn{\min(1, \lceil (1 - \alpha)(n + 1) \rceil / n)}{min(1, ceiling((1 - alpha)(n + 1)) / n)},
-#'     clipped to \eqn{[0, 1]}.
+#'   \item Split conformal: \code{predicted} plus or minus the
+#'     \eqn{k}-th smallest of the \eqn{n} absolute calibration errors,
+#'     with
+#'     \eqn{k = \lceil (1-\alpha)(n+1) \rceil}{k = ceiling((1-alpha)(n+1))}
+#'     (the largest error when \eqn{k} exceeds \eqn{n}), clipped to
+#'     \eqn{[0, 1]}.
 #'   \item CAPS: \code{predicted} plus or minus \code{r_base * psi_K}
 #'     from \code{caps}, clipped to \eqn{[0, 1]}.
 #' }
@@ -437,9 +439,7 @@ evaluate_caps <- function(caps, bt) {
     # 2. Standard split conformal
     cal_resids <- abs(cal_h$predicted - cal_h$observed)
     nc         <- length(cal_resids)
-    q_conf     <- as.numeric(stats::quantile(
-      cal_resids, probs = min(1, ceiling((1 - caps$alpha) * (nc + 1)) / nc)
-    ))
+    q_conf     <- .conformal_quantile(cal_resids, caps$alpha)
     conf_lo    <- pmax(0, test_h$predicted - q_conf)
     conf_hi    <- pmin(1, test_h$predicted + q_conf)
     conf_cov   <- mean(test_h$observed >= conf_lo &

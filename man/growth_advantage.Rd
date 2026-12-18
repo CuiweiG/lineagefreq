@@ -24,6 +24,7 @@ Requires \code{generation_time}.
 Requires \code{generation_time}.
 \item \code{"doubling_time"}: days for frequency ratio vs pivot to
 double (positive = growing) or halve (negative = declining).
+See Details for the interval.
 }}
 
 \item{generation_time}{Mean generation time in days. Required for
@@ -63,6 +64,37 @@ immune escape is not separately identified.
 Confidence intervals for \code{"relative_Rt"} are computed in
 log-space (Wald intervals on log-Rt), which is more accurate
 than the linear delta method for ratios.
+
+The \code{"doubling_time"} is \eqn{T = \log(2) / \delta} in days, with
+\eqn{\delta} the growth rate per day (the \code{"growth_rate"} value
+divided by \code{time_scale}); it is negative (a halving time) for a
+declining lineage. Its interval is the image of the growth rate
+interval \eqn{[\delta_L, \delta_U]}:
+\itemize{
+\item If \eqn{0 < \delta_L}, the interval is
+\eqn{[\log(2) / \delta_U, \log(2) / \delta_L]}; if
+\eqn{\delta_U < 0} it is the same expression, with both bounds
+negative.
+\item If the growth rate interval contains zero, the
+corresponding set of doubling times is not an interval: it is
+everything above \eqn{\log(2) / \delta_U} together with
+everything below \eqn{\log(2) / \delta_L}. The part that
+contains the estimate is returned. For a positive estimate
+this is \code{lower} \eqn{= \log(2) / \delta_U} and \code{upper = Inf};
+for a negative estimate it is \code{lower = -Inf} and \code{upper}
+\eqn{= \log(2) / \delta_L}.
+}
+An infinite bound therefore means that the sign of growth is not
+determined at this confidence level. The part of the set that is
+not returned holds the times of opposite sign: halving times
+longer than \eqn{\log(2) / |\delta_L|} when the estimate is
+positive, doubling times longer than \eqn{\log(2) / \delta_U} when
+it is negative. A growth rate estimate of exactly zero is reported
+as \code{estimate = Inf} with the interval of a positive estimate. The
+pivot lineage has \code{Inf} in all three columns. A lineage whose
+growth rate estimate is missing has \code{NA} in all three columns, and
+one whose standard error is missing has \code{NA} bounds, as for the
+other types.
 }
 \examples{
 sim <- simulate_dynamics(

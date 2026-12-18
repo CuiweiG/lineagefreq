@@ -28,7 +28,7 @@ joint coverage, and multivariate rank histograms.
 }
 \details{
 The energy score is a multivariate proper scoring rule that
-generalises the CRPS (Gneiting & Raftery, 2007, Section 5).
+generalizes the CRPS (Gneiting & Raftery, 2007, Section 5).
 For a deterministic forecast \eqn{f} and observation \eqn{y}:
 \deqn{ES = ||f - y||^2}
 where the norm is the Aitchison distance on the simplex.

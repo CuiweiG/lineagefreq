@@ -38,7 +38,11 @@
 #'
 #' The prediction region is the set of all compositions within
 #' Aitchison distance \eqn{r} of the point forecast, where \eqn{r}
-#' is the \eqn{(1-\alpha)(1+1/n)} quantile of calibration distances.
+#' is the \eqn{k}-th smallest of the \eqn{n} calibration distances,
+#' with
+#' \eqn{k = \lceil (1-\alpha)(n+1) \rceil}{k = ceiling((1 - alpha)(n + 1))}
+#' (the largest distance when \eqn{k} exceeds \eqn{n}, which is
+#' smaller than split conformal prediction asks for).
 #' Marginal intervals are obtained by projecting this region onto
 #' each coordinate axis, then intersecting with \eqn{[0, 1]}.
 #'
@@ -133,7 +137,7 @@ conformal_forecast_joint <- function(fit, data,
       lin <- obs_at_d$.lineage[i]
       if (lin %in% lineages) obs_vec[lin] <- obs_at_d$.freq[i]
     }
-    # Normalise to simplex
+    # Normalize to simplex
     s <- sum(obs_vec)
     if (s > 0) obs_vec <- obs_vec / s
 
@@ -154,9 +158,7 @@ conformal_forecast_joint <- function(fit, data,
   }, numeric(1L))
 
   # ── Conformal quantile ──────────────────────────────────────────────
-  q_level <- min(ceiling((1 - (1 - ci_level)) * (n_cal + 1)) / n_cal, 1)
-  radius  <- stats::quantile(cal_distances, probs = q_level,
-                              names = FALSE)
+  radius  <- .conformal_quantile(cal_distances, 1 - ci_level)
 
   # ── Generate point forecast ─────────────────────────────────────────
   point_forecast <- forecast(fit, horizon = horizon, ci_level = ci_level)
@@ -265,7 +267,7 @@ conformal_forecast_joint <- function(fit, data,
 #'
 #' @details
 #' The energy score is a multivariate proper scoring rule that
-#' generalises the CRPS (Gneiting & Raftery, 2007, Section 5).
+#' generalizes the CRPS (Gneiting & Raftery, 2007, Section 5).
 #' For a deterministic forecast \eqn{f} and observation \eqn{y}:
 #' \deqn{ES = ||f - y||^2}
 #' where the norm is the Aitchison distance on the simplex.
@@ -311,7 +313,7 @@ calibrate_joint <- function(bt, n_bins = 10L) {
         }
       }
 
-      # Normalise
+      # Normalize
       sp <- sum(pred_vec); if (sp > 0) pred_vec <- pred_vec / sp
       so <- sum(obs_vec);  if (so > 0) obs_vec  <- obs_vec / so
 
@@ -467,9 +469,9 @@ print.joint_calibration_report <- function(x, ...) {
 
 #' Project an Aitchison ball to marginal intervals
 #'
-#' Given a centre composition and radius in Aitchison distance,
+#' Given a center composition and radius in Aitchison distance,
 #' find the min/max of each component over all compositions
-#' within the ball. Uses numerical optimisation on ILR coordinates.
+#' within the ball. Uses numerical optimization on ILR coordinates.
 #' @noRd
 .project_aitchison_ball <- function(centre, radius, lineage_names) {
   K <- length(centre)
@@ -479,7 +481,7 @@ print.joint_calibration_report <- function(x, ...) {
   upper <- stats::setNames(numeric(K), lineage_names)
 
   for (k in seq_len(K)) {
-    # Minimise component k subject to ||ilr(x) - ilr(centre)|| <= radius
+    # Minimize component k subject to ||ilr(x) - ilr(centre)|| <= radius
     # Use grid search on the Aitchison ball boundary
     # For K-1 dimensional ball, sample directions and find extremes
 
@@ -507,7 +509,7 @@ print.joint_calibration_report <- function(x, ...) {
         extremes[d] <- comp[k]
       }
 
-      # Also check the centre
+      # Also check the center
       lower[k] <- min(extremes, centre[k])
       upper[k] <- max(extremes, centre[k])
     }

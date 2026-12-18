@@ -26,7 +26,7 @@ panels.
 Produces a multi-panel display combining calibration diagnostics,
 detection power, estimation quality, and current variant landscape
 into a single figure suitable for weekly surveillance reports.
-Designed for programme managers rather than statisticians.
+Designed for program managers rather than statisticians.
 }
 \details{
 The dashboard contains up to four panels: (1) current frequency

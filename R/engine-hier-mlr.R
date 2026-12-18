@@ -4,6 +4,14 @@
 #' then applies empirical Bayes shrinkage (DerSimonian-Laird) to
 #' pool growth rates across locations. No lme4 dependency.
 #'
+#' Growth rates are differences from the pivot, so they can be pooled
+#' only if every location uses the same pivot. With `pivot = NULL`
+#' the pivot is chosen once, from the data of all locations together,
+#' by the rule of the MLR engine: the lineage with the highest count
+#' at the earliest reliable time point. The pivot, chosen or given,
+#' must have sequences in every location that has reliable time
+#' points; otherwise the call fails.
+#'
 #' Called by fit_model(engine = "hier_mlr"). Not exported.
 #'
 #' @noRd
@@ -12,6 +20,16 @@
                              ci_level         = 0.95,
                              shrinkage_method = "eb",
                              ...) {
+
+  # The pooled fit reports Wald intervals; a scaled covariance in the
+  # fits of the single locations would change it without being shown
+  ci_method <- list(...)$ci_method
+  if (!is.null(ci_method) && !identical(ci_method, "wald")) {
+    cli::cli_abort(paste(
+      "{.arg ci_method} other than {.val wald} is not supported",
+      "by {.val hier_mlr}."
+    ))
+  }
 
   if (!attr(data, "has_location")) {
     cli::cli_abort(
@@ -28,6 +46,18 @@
   }
 
   lineages <- sort(unique(data$.lineage))
+
+  # --- Step 0: One pivot for all locations ---
+  window <- list(...)$window
+  if (is.null(pivot)) {
+    pivot <- .hier_default_pivot(data, window = window)
+  }
+  if (!pivot %in% lineages) {
+    cli::cli_abort(
+      "Pivot {.val {pivot}} not found. Available: {.val {lineages}}."
+    )
+  }
+  .hier_check_pivot(data, pivot, locations, window = window)
 
   # --- Step 1: Fit MLR per location ---
   loc_fits <- list()
@@ -58,8 +88,8 @@
     cli::cli_abort("Hierarchical MLR needs at least 2 successful location fits.")
   }
 
-  # Use the pivot from the first successful fit
-  pivot_used <- loc_fits[[1L]]$pivot
+  # Every location was fitted with the same pivot
+  pivot_used <- pivot
   non_pivot  <- setdiff(lineages, pivot_used)
   ts         <- loc_fits[[1L]]$time_scale
 
@@ -249,4 +279,66 @@
     shrunk_by_loc    = shrunk_by_loc,
     shrinkage_method = shrinkage_method
   )
+}
+
+
+#' Rows that the MLR engine uses for a fit
+#'
+#' Applies the time window and the reliability flag in the way
+#' .engine_mlr() does.
+#'
+#' @noRd
+.hier_fit_rows <- function(data, window = NULL) {
+  if (!is.null(window) && nrow(data) > 0) {
+    assert_pos_int(window, "window")
+    data <- data[data$.date >= max(data$.date) - window, ]
+  }
+  data[data$.reliable, ]
+}
+
+
+#' Default pivot of the hierarchical engine
+#'
+#' The rule of .engine_mlr(), applied to the data of all locations
+#' together: the lineage with the highest count, summed over
+#' locations, at the earliest reliable time point.
+#'
+#' @noRd
+.hier_default_pivot <- function(data, window = NULL) {
+  data_fit <- .hier_fit_rows(data, window)
+  if (nrow(data_fit) == 0) {
+    cli::cli_abort("No reliable time points after filtering.")
+  }
+  first_tp_data <- data_fit[data_fit$.date == min(data_fit$.date), ]
+  totals_by_lin <- tapply(first_tp_data$.count, first_tp_data$.lineage,
+                          sum, na.rm = TRUE)
+  names(which.max(totals_by_lin))
+}
+
+
+#' Stop if the pivot has no sequences in a location
+#'
+#' A location without reliable time points is left to the
+#' per-location fit, which fails with a warning and is dropped.
+#'
+#' @noRd
+.hier_check_pivot <- function(data, pivot, locations, window = NULL) {
+  absent <- character(0)
+  for (loc in locations) {
+    loc_fit <- .hier_fit_rows(data[data$.location == loc, ], window)
+    if (nrow(loc_fit) == 0) next
+    n_pivot <- sum(loc_fit$.count[loc_fit$.lineage == pivot], na.rm = TRUE)
+    if (n_pivot == 0) absent <- c(absent, loc)
+  }
+  if (length(absent) > 0) {
+    cli::cli_abort(
+      c(paste0("Pivot {.val {pivot}} has no sequences in ",
+               "{cli::qty(length(absent))}location{?s} {.val {absent}}."),
+        "i" = paste0("Growth rates are pooled across locations and need ",
+                     "the same reference lineage in each."),
+        "i" = paste0("Set {.arg pivot} to a lineage observed in every ",
+                     "location, or fit without the locations named above."))
+    )
+  }
+  invisible(pivot)
 }

@@ -57,8 +57,6 @@ test_that("projected ball widens with larger radius", {
 })
 
 test_that("conformal_forecast_joint runs on simulated data", {
-  skip_if_not_installed("lineagefreq")
-
   # Use built-in simulated data
   dat <- lineagefreq::sarscov2_us_2022
   lfq <- lfq_data(dat, lineage = variant, date = date, count = count)
@@ -81,8 +79,6 @@ test_that("conformal_forecast_joint runs on simulated data", {
 })
 
 test_that("calibrate_joint runs on backtest", {
-  skip_if_not_installed("lineagefreq")
-
   dat <- lineagefreq::sarscov2_us_2022
   lfq <- lfq_data(dat, lineage = variant, date = date, count = count)
   bt  <- backtest(lfq, engines = "mlr", horizons = 14L, min_train = 42L)
@@ -97,8 +93,6 @@ test_that("calibrate_joint runs on backtest", {
 })
 
 test_that("joint coverage is monotonically non-decreasing", {
-  skip_if_not_installed("lineagefreq")
-
   dat <- lineagefreq::sarscov2_us_2022
   lfq <- lfq_data(dat, lineage = variant, date = date, count = count)
   bt  <- backtest(lfq, engines = "mlr", horizons = 14L, min_train = 42L)
@@ -107,4 +101,22 @@ test_that("joint coverage is monotonically non-decreasing", {
   cov <- report$joint_coverage$observed
   # Coverage at higher nominal levels should be >= coverage at lower levels
   expect_true(all(diff(cov) >= -1e-10))
+})
+
+test_that("the joint conformal radius is an order statistic", {
+  dat <- lineagefreq::sarscov2_us_2022
+  lfq <- lfq_data(dat, lineage = variant, date = date, count = count)
+  fit <- fit_model(lfq, engine = "mlr")
+
+  result <- conformal_forecast_joint(fit, lfq, horizon = 14L,
+                                     ci_level = 0.8,
+                                     cal_fraction = 0.3,
+                                     seed = 42)
+  d <- sort(result$calibration_scores)
+  n <- length(d)
+  expect_equal(n, result$n_cal)
+  # ceiling(0.8 * (n + 1)) in whole numbers
+  rank <- ceiling(4 * (n + 1) / 5)
+  expect_lt(rank, n)
+  expect_equal(result$radius, d[rank])
 })

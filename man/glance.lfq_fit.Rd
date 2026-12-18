@@ -4,7 +4,7 @@
 \alias{glance.lfq_fit}
 \title{Glance at an lfq_fit object}
 \usage{
-glance.lfq_fit(x, ...)
+\method{glance}{lfq_fit}(x, ...)
 }
 \arguments{
 \item{x}{An \code{lfq_fit} object.}
@@ -14,15 +14,24 @@ glance.lfq_fit(x, ...)
 \value{
 A single-row tibble with columns: \code{engine}, \code{n_lineages},
 \code{n_timepoints}, \code{nobs}, \code{df}, \code{logLik}, \code{AIC}, \code{BIC}, \code{pivot},
-\code{convergence}.
+\code{convergence}, \code{ci_method}, \code{dispersion}, \code{df.residual},
+\code{vcov_scale}. The last three are the Pearson dispersion estimate,
+its residual degrees of freedom and the factor applied to the
+covariance matrix (see \code{\link[=fit_model]{fit_model()}}); they are \code{NA} for engines
+that do not estimate a dispersion.
 }
 \description{
 Returns a single-row tibble of model-level summary statistics.
+}
+\details{
+This is a method for the \code{\link[generics:glance]{generics::glance()}} generic, which
+lineagefreq re-exports. The function can also be called by its
+full name, \code{glance.lfq_fit(fit)}.
 }
 \examples{
 sim <- simulate_dynamics(n_lineages = 3,
   advantages = c("A" = 1.2, "B" = 0.8), seed = 1)
 fit <- fit_model(sim)
-glance.lfq_fit(fit)
+glance(fit)
 
 }

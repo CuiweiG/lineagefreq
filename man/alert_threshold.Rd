@@ -21,45 +21,119 @@ alert_threshold(
 the sequential probability ratio test, or \code{"cusum"} for
 the cumulative sum control chart.}
 
-\item{alpha}{False alarm probability. Default 0.05.}
+\item{alpha}{Nominal false alarm probability of the SPRT: the
+probability of stopping for \code{delta_1} when the growth rate
+is \code{delta_0}. Default 0.05. Not used by the CUSUM, apart
+from the \code{confidence} column.}
 
-\item{beta}{Missed detection probability. Default 0.10.}
+\item{beta}{Nominal probability that the SPRT stops for
+\code{delta_0} when the growth rate is \code{delta_1}. Default
+0.10. Not used by the CUSUM.}
 
-\item{delta_0}{Null hypothesis growth rate (no emergence).
-Default 0 (frequency is stable).}
+\item{delta_0}{Growth rate under the null hypothesis, as the change
+per week (7 days) in the logit of the lineage frequency. Default
+0 (frequency is stable).}
 
-\item{delta_1}{Alternative hypothesis growth rate (emergence).
-Default 0.03 (3 percent per-week increase on logit scale).}
+\item{delta_1}{Growth rate under the alternative hypothesis, in the
+same unit. Default 0.03, a multiplication of the odds
+\eqn{p / (1 - p)} by \eqn{e^{0.03} \approx 1.03}{exp(0.03) = 1.03}
+per week. Must differ from \code{delta_0} for the SPRT.}
 
 \item{threshold}{CUSUM decision threshold. Default 5.0.
 Only used when \code{method = "cusum"}.}
 }
 \value{
-A tibble with columns \code{lineage}, \code{date},
-\code{statistic} (log-likelihood ratio or CUSUM value),
-\code{alert} (logical), \code{direction} (emerging/declining/
-stable), and \code{confidence} (1 - alpha).
+A tibble with one row per lineage and columns
+\describe{
+\item{lineage}{Lineage name.}
+\item{date}{For the SPRT, the date at which the test stopped,
+that is the first time point at which a boundary was crossed,
+or the last date if no boundary was reached. For the CUSUM, the
+date of the alert, or the last date.}
+\item{statistic}{Log-likelihood ratio at that date (SPRT) or
+CUSUM value.}
+\item{alert}{\code{TRUE} if the SPRT stopped for \code{delta_1},
+or the CUSUM reached \code{threshold}.}
+\item{direction}{For the SPRT: \code{"emerging"} if the test
+stopped for \code{delta_1} (\code{"declining"} when
+\code{delta_1 < delta_0}), \code{"stable"} if it stopped for
+\code{delta_0}, and \code{"inconclusive"} if no boundary was
+reached. For the CUSUM: \code{"emerging"} or \code{"stable"}.}
+\item{confidence}{\code{1 - alpha}, a nominal value.}
+}
 }
 \description{
-Applies a sequential probability ratio test (SPRT) or CUSUM
-procedure to lineage frequency data, determining when accumulated
-evidence is sufficient to declare a variant "emerging" rather
-than sampling noise. Controls the false alarm rate while
-minimising detection delay.
+Applies a sequential probability ratio test (SPRT) or a CUSUM
+procedure to each lineage, to decide at which time point the data
+are sufficient to call the lineage "emerging" rather than stable.
+The SPRT is built on the binomial sampling distribution of the
+counts, so the amount of sequencing enters the decision; its error
+rates are approximate (see Details).
 }
 \details{
-\strong{SPRT} (Wald, 1945) computes the log-likelihood ratio
-between the alternative (lineage is growing at rate
-\eqn{\delta_1}) and the null (frequency is stable). The test
-stops when the cumulative log-ratio crosses the upper boundary
-\eqn{B = \log((1-\beta)/\alpha)} (declare emerging) or the
-lower boundary \eqn{A = \log(\beta/(1-\alpha))} (declare stable).
+\strong{SPRT.} For each lineage, the count \eqn{x_t} out of
+\eqn{n_t} sequences at time \eqn{t} (in weeks from the first date)
+is taken as binomial with
+\deqn{\mathrm{logit}(p_t) = a + \delta t .}{logit(p_t) = a + delta t .}
+The test is of \eqn{H_0: \delta = \delta_0} against
+\eqn{H_1: \delta = \delta_1}, with the intercept \eqn{a} as a
+nuisance parameter. After each time point \eqn{s \ge 2} the
+statistic is the difference of the two profile log-likelihoods of
+the first \eqn{s} time points,
+\deqn{\Lambda_s = \max_a \ell_s(a, \delta_1) -
+  \max_a \ell_s(a, \delta_0) .}{Lambda_s = max_a l_s(a, delta_1) - max_a l_s(a, delta_0) .}
+The test stops for \eqn{H_1} at the first \eqn{s} with
+\eqn{\Lambda_s \ge \log((1-\beta)/\alpha)}{Lambda_s >= log((1 - beta) / alpha)}
+and for \eqn{H_0} at the first \eqn{s} with
+\eqn{\Lambda_s \le \log(\beta/(1-\alpha))}{Lambda_s <= log(beta / (1 - alpha))}.
+Later time points are not used, so a lineage that starts to grow
+after the test has stopped for \eqn{H_0} is not flagged. As long as
+the lineage has no sequences at all, or all of them,
+\eqn{\Lambda_s = 0}.
 
-\strong{CUSUM} accumulates deviations from expected frequency
-under the null: \eqn{S_t = \max(0, S_{t-1} + (x_t - k))}
-where \eqn{x_t} is the observed frequency change and \eqn{k}
-is the allowance (half the shift to detect). An alert is raised
-when \eqn{S_t > h}.
+Counts and totals from several locations on the same date are
+added, so the test is on the pooled series. A lineage without a row
+for a date, or for one location on a date, is taken to have a count
+of zero there, and the total of that date and location still enters
+\eqn{n_t}. This is how \code{\link{fit_model}} reads a missing
+row. Every lineage is therefore tested on all dates of the data,
+from the first one.
+
+This is the test of Wald (1945) with the nuisance parameter
+replaced by its maximum-likelihood value under each hypothesis,
+the large-sample approach to composite hypotheses of Cox (1963).
+Wald's boundaries give error probabilities of about \code{alpha}
+and \code{beta} for two simple hypotheses. With an estimated
+intercept this holds only approximately and in large samples:
+\code{alpha} and \code{beta} are nominal values, not guaranteed
+bounds. Three further limits apply. The counts are assumed
+binomial; overdispersed counts give more false alarms than
+\code{alpha}. One test is run per lineage, with no adjustment for
+the number of lineages. The series can end before a boundary is
+reached (\code{"inconclusive"}), so the probability of an alert
+within the observed dates can be below \code{1 - beta} for a
+lineage growing at \code{delta_1}.
+
+\strong{Unit of \code{delta}.} \eqn{\delta} is the change per week
+in the logit of the frequency of the lineage among all sequences.
+The growth rates of \code{\link{fit_model}} are also per week
+(\code{time_scale} is 7 days), but they are slopes of
+\eqn{\log(p_v / p_{\mathrm{pivot}})}{log(p_v / p_pivot)}, relative to
+the pivot
+lineage. With two lineages the two definitions agree for the
+non-pivot lineage. With more than two, the logit slope of lineage
+\eqn{v} is its growth rate minus the frequency-weighted mean of the
+growth rates of the other lineages, which changes over time; the
+linear logit trend is then an approximation.
+
+\strong{CUSUM} accumulates changes in the logit of the observed
+frequency: \eqn{S_t = \max(0, S_{t-1} + (x_t - k))}
+where \eqn{x_t} is the change in logit frequency between
+consecutive time points (frequencies clipped to
+\eqn{[0.001, 0.999]}) and \eqn{k} is the allowance
+\code{delta_1 / 2}. An alert is raised when \eqn{S_t} reaches
+\code{threshold}. Sample sizes do not enter, and no error rate is
+attached to a given \code{threshold}.
 }
 \examples{
 \donttest{
@@ -74,6 +148,10 @@ alerts
 \references{
 Wald A (1945). Sequential tests of statistical hypotheses.
 \emph{Annals of Mathematical Statistics}, 16(2), 117--186.
+
+Cox DR (1963). Large sample sequential tests for composite
+hypotheses. \emph{Sankhya: The Indian Journal of Statistics,
+Series A}, 25(1), 5--12.
 }
 \seealso{
 \code{\link{summarize_emerging}} for non-sequential

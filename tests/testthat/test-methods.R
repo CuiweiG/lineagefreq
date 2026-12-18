@@ -92,3 +92,73 @@ test_that("augment returns residuals tibble", {
                     ".observed", ".pearson_resid") %in% names(aug)))
   expect_gt(nrow(aug), 0L)
 })
+
+# Evaluates a call in an environment that does not inherit from the
+# package namespace, so that a method is found only if it is
+# registered for its generic
+call_outside <- function(call, ...) {
+  eval(call, list(...), globalenv())
+}
+
+test_that("tidy, glance and augment dispatch from the generics package", {
+  fit <- setup_fit()
+
+  td <- call_outside(quote(generics::tidy(fit)), fit = fit)
+  expect_identical(td, tidy.lfq_fit(fit))
+
+  td90 <- call_outside(quote(generics::tidy(fit, conf.level = 0.9)),
+                       fit = fit)
+  expect_identical(td90, tidy.lfq_fit(fit, conf.level = 0.9))
+  expect_true(all(td90$conf.low > td$conf.low))
+
+  gl <- call_outside(quote(generics::glance(fit)), fit = fit)
+  expect_identical(gl, glance.lfq_fit(fit))
+
+  aug <- call_outside(quote(generics::augment(fit)), fit = fit)
+  expect_identical(aug, augment.lfq_fit(fit))
+})
+
+test_that("tidy dispatches for a fitness decomposition", {
+  fit <- setup_fit()
+  dates <- unique(fit$fitted_values$.date)
+  imm <- data.frame(
+    date     = rep(dates, each = 3),
+    lineage  = rep(c("A", "B", "ref"), length(dates)),
+    immunity = rep(c(0.2, 0.5, 0.4), length(dates))
+  )
+  il <- immune_landscape(imm, date, lineage, immunity)
+  fd <- fitness_decomposition(fit, il, generation_time = 5)
+
+  td <- call_outside(quote(generics::tidy(fd)), fd = fd)
+  expect_identical(td, fd$decomposition)
+  expect_identical(tidy.fitness_decomposition(fd), fd$decomposition)
+})
+
+test_that("the generics are re-exported and the method names stay exported", {
+  expect_identical(lineagefreq::tidy, generics::tidy)
+  expect_identical(lineagefreq::glance, generics::glance)
+  expect_identical(lineagefreq::augment, generics::augment)
+
+  exports <- getNamespaceExports("lineagefreq")
+  expect_true(all(c("tidy", "glance", "augment", "tidy.lfq_fit",
+                    "glance.lfq_fit", "augment.lfq_fit",
+                    "tidy.fitness_decomposition") %in% exports))
+
+  # Calling the generic by its bare name, as in the examples
+  fit <- setup_fit()
+  expect_identical(tidy(fit), tidy.lfq_fit(fit))
+  expect_identical(glance(fit), glance.lfq_fit(fit))
+  expect_identical(augment(fit), augment.lfq_fit(fit))
+})
+
+test_that("broom finds the methods", {
+  skip_if_not_installed("broom")
+  fit <- setup_fit()
+
+  expect_identical(call_outside(quote(broom::tidy(fit)), fit = fit),
+                   tidy.lfq_fit(fit))
+  expect_identical(call_outside(quote(broom::glance(fit)), fit = fit),
+                   glance.lfq_fit(fit))
+  expect_identical(call_outside(quote(broom::augment(fit)), fit = fit),
+                   augment.lfq_fit(fit))
+})

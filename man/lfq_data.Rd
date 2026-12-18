@@ -28,8 +28,10 @@ containing collection dates (\code{Date} class or parseable character).}
 containing sequence counts (non-negative integers).}
 
 \item{total}{<\code{\link[dplyr:dplyr_tidy_select]{tidy-select}}> Optional
-column of total sequences per date-location. If \code{NULL}, computed
-as the sum of \code{count} per group.}
+column of total sequences per date-location. It must hold one
+value per date (and location), not missing and not smaller than
+the sum of \code{count} there. If \code{NULL}, computed as the sum of
+\code{count} per group.}
 
 \item{location}{<\code{\link[dplyr:dplyr_tidy_select]{tidy-select}}> Optional
 column for geographic stratification.}
@@ -49,7 +51,9 @@ columns:
 \item{\code{.reliable}}{Logical; \code{TRUE} if \code{.total >= min_total}.}
 \item{\code{.location}}{Location, if provided (character).}
 }
-All original columns are preserved.
+All other columns of \code{data} are kept, the \code{total} column
+included. The one exception arises when duplicate rows are
+aggregated (see Details).
 }
 \description{
 Validates, structures, and annotates lineage count data for
@@ -68,6 +72,19 @@ Performs the following validation and processing:
 \item Flags time points below \code{min_total} as unreliable.
 \item Sorts by date ascending, then lineage alphabetically.
 }
+
+Rows with the same lineage, date and location are duplicates. Their
+counts are added. Another column is kept if it has a single value
+within every set of duplicates; a column whose values differ within
+a set cannot be reduced to one row and is dropped, and the warning
+names it.
+
+A \code{total} column is not added up over duplicates. The call fails
+if it has a missing value, if it takes more than one value on a
+date (within a location), or if it is smaller than the sum of the
+counts on that date, which would give frequencies that add up to
+more than 1. The error names the dates concerned. A missing total
+is not replaced by the sum of the counts.
 }
 \examples{
 d <- data.frame(

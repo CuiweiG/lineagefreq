@@ -15,6 +15,10 @@ forecast <- function(object, ...) UseMethod("forecast")
 #'
 #' @param object An `lfq_fit` object.
 #' @param horizon Number of days to forecast. Default 28 (4 weeks).
+#'   Forecast dates continue the spacing of the fitted dates up to
+#'   `horizon` days after the last one. If `horizon` is shorter than
+#'   that spacing, the forecast is for the single date `horizon` days
+#'   after the last fitted date.
 #' @param ci_level Confidence level for prediction intervals.
 #'   Default 0.95.
 #' @param n_sim Number of parameter draws for prediction intervals.
@@ -59,12 +63,6 @@ forecast.lfq_fit <- function(object, horizon  = 28L,
   assert_prob(ci_level, "ci_level")
   assert_pos_int(n_sim, "n_sim")
 
-  lineages  <- object$lineages
-  pivot     <- object$pivot
-  non_pivot <- setdiff(lineages, pivot)
-  n_lin     <- length(lineages)
-  ts        <- object$time_scale
-
   # --- Fitted part: convert fitted_values to standard format ---
   fitted_df <- object$fitted_values
   fitted_df$.lower  <- fitted_df$.fitted_freq
@@ -73,8 +71,42 @@ forecast.lfq_fit <- function(object, horizon  = 28L,
   fitted_df$.type   <- "fitted"
 
   # --- Future dates at same interval as original data ---
+  future_dates <- .forecast_dates(object, horizon)
+
+  # --- Forecast rows ---
+  forecast_df <- .forecast_sim(
+    object, future_dates,
+    ci_level = ci_level, n_sim = n_sim,
+    sampling_noise = sampling_noise, effective_n = effective_n
+  )
+
+  # --- Combine fitted + forecast ---
+  combined <- dplyr::bind_rows(fitted_df, forecast_df)
+  combined <- dplyr::arrange(combined, .data$.date, .data$.lineage)
+
+  structure(
+    combined,
+    class          = c("lfq_forecast", class(tibble::tibble())),
+    horizon        = as.integer(horizon),
+    ci_level       = ci_level,
+    engine         = object$engine,
+    pivot          = object$pivot,
+    lineages       = object$lineages,
+    forecast_start = max(object$date_range) + 1L
+  )
+}
+
+
+#' Dates of a forecast
+#'
+#' The dates [forecast()] gives for `horizon`: those that continue the
+#' spacing of the fitted dates up to `horizon` days after the last
+#' one, or the single date `horizon` days after it when the horizon is
+#' shorter than that spacing.
+#'
+#' @noRd
+.forecast_dates <- function(object, horizon) {
   max_date <- max(object$date_range)
-  t0       <- min(object$date_range)
 
   dates_sorted      <- sort(unique(object$fitted_values$.date))
   original_interval <- if (length(dates_sorted) > 1L) {
@@ -83,12 +115,38 @@ forecast.lfq_fit <- function(object, horizon  = 28L,
     7L
   }
 
-  future_dates <- seq(max_date + original_interval,
-                      max_date + horizon,
-                      by = original_interval)
-  if (length(future_dates) == 0L) {
-    future_dates <- max_date + as.integer(horizon)
+  # A horizon shorter than the spacing of the data holds no date of
+  # the regular sequence; the forecast is then for the requested date.
+  if (original_interval <= horizon) {
+    seq(max_date + original_interval,
+        max_date + as.integer(horizon),
+        by = original_interval)
+  } else {
+    max_date + as.integer(horizon)
   }
+}
+
+
+#' Simulated forecast rows for given dates
+#'
+#' The simulation of [forecast()], whose arguments it shares: one set
+#' of parameter draws, then the frequencies at each of `dates` in
+#' turn. Any date after the fitted ones can be given, on the spacing
+#' of the fitted dates or not. Returns the rows of type `"forecast"`.
+#'
+#' @noRd
+.forecast_sim <- function(object, dates,
+                          ci_level = 0.95,
+                          n_sim    = 1000L,
+                          sampling_noise = TRUE,
+                          effective_n = 100L) {
+
+  lineages  <- object$lineages
+  pivot     <- object$pivot
+  non_pivot <- setdiff(lineages, pivot)
+  n_lin     <- length(lineages)
+  ts        <- object$time_scale
+  t0        <- min(object$date_range)
 
   # --- Parameter simulation via MVN ---
   par_est <- c(
@@ -112,11 +170,11 @@ forecast.lfq_fit <- function(object, horizon  = 28L,
   alpha_q <- (1 - ci_level) / 2
 
   # --- Forecast rows ---
-  forecast_rows <- vector("list", length(future_dates) * n_lin)
+  forecast_rows <- vector("list", length(dates) * n_lin)
   idx <- 0L
 
-  for (j in seq_along(future_dates)) {
-    t_val <- as.numeric(future_dates[j] - t0) / ts
+  for (j in seq_along(dates)) {
+    t_val <- as.numeric(dates[j] - t0) / ts
 
     # n_sim  n_lin frequency matrix
     freq_matrix <- matrix(NA_real_, nrow = n_sim, ncol = n_lin)
@@ -153,7 +211,7 @@ forecast.lfq_fit <- function(object, horizon  = 28L,
       vals <- freq_matrix[, v_idx]
       idx  <- idx + 1L
       forecast_rows[[idx]] <- tibble::tibble(
-        .date    = future_dates[j],
+        .date    = dates[j],
         .lineage = lineages[v_idx],
         .median  = stats::median(vals),
         .lower   = stats::quantile(vals, alpha_q,     names = FALSE),
@@ -163,22 +221,26 @@ forecast.lfq_fit <- function(object, horizon  = 28L,
     }
   }
 
-  forecast_df <- dplyr::bind_rows(forecast_rows)
+  dplyr::bind_rows(forecast_rows)
+}
 
-  # --- Combine fitted + forecast ---
-  combined <- dplyr::bind_rows(fitted_df, forecast_df)
-  combined <- dplyr::arrange(combined, .data$.date, .data$.lineage)
 
-  structure(
-    combined,
-    class          = c("lfq_forecast", class(tibble::tibble())),
-    horizon        = as.integer(horizon),
-    ci_level       = ci_level,
-    engine         = object$engine,
-    pivot          = pivot,
-    lineages       = lineages,
-    forecast_start = max_date + 1L
+#' Forecast rows for one date
+#'
+#' The forecast for `date`, which need not lie on the spacing of the
+#' fitted dates. When `forecast(object, horizon)` with the horizon
+#' that ends on `date` gives that date, the dates it places before it
+#' are simulated as well, so that the random numbers are used as in
+#' that call and the rows are those it returns for `date`.
+#'
+#' @noRd
+.forecast_at <- function(object, date, ci_level = 0.95) {
+  dates <- .forecast_dates(
+    object, as.integer(date - max(object$date_range))
   )
+  if (!date %in% dates) dates <- date
+  rows <- .forecast_sim(object, dates, ci_level = ci_level)
+  rows[rows$.date == date, ]
 }
 
 

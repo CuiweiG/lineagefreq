@@ -19,7 +19,7 @@
   ggplot2::scale_fill_manual(values = cols)
 }
 
-#' Colour scale ?"Other" always gray
+#' Color scale ?"Other" always gray
 #' @noRd
 .lfq_scale_colour <- function(variants) {
   cols <- .lfq_palette(length(variants))

@@ -26,8 +26,8 @@ adaptive_design(
 for Thompson sampling, or \code{"ucb"} for Upper Confidence
 Bound.}
 
-\item{target_lineage}{Character; lineage to optimise detection
-for. Default \code{NULL} optimises for overall frequency
+\item{target_lineage}{Character; lineage to optimize detection
+for. Default \code{NULL} optimizes for overall frequency
 estimation.}
 
 \item{exploration}{Exploration parameter for UCB. Default 2.0.
@@ -51,7 +51,7 @@ allocation.}
 Reallocates sequencing resources across regions in real time,
 directing effort toward strata where uncertainty reduction has
 the highest decision value. Unlike static Neyman allocation
-(which optimises for a single time point), this function adapts
+(which optimizes for a single time point), this function adapts
 to evolving variant dynamics across multiple surveillance rounds.
 }
 \details{

@@ -35,7 +35,8 @@ assert_date <- function(x, nm = deparse(substitute(x))) {
 #' Check if 'CmdStan' backend is available
 #'
 #' Returns `TRUE` if 'CmdStanR' and 'CmdStan' are installed.
-#' Bayesian engines require this.
+#' Bayesian engines require this. The check gives no warning when they
+#' cannot be found.
 #'
 #' @return Logical scalar.
 #'
@@ -44,10 +45,12 @@ assert_date <- function(x, nm = deparse(substitute(x))) {
 #'
 #' @export
 lfq_stan_available <- function() {
-  requireNamespace("cmdstanr", quietly = TRUE) &&
+  # Only a yes or no is wanted; cmdstanr's warnings about an unset or
+  # missing CmdStan path are not passed on.
+  suppressWarnings(requireNamespace("cmdstanr", quietly = TRUE)) &&
     tryCatch({
       fn <- utils::getFromNamespace("cmdstan_path", "cmdstanr")
-      nchar(fn()) > 0
+      nchar(suppressWarnings(fn())) > 0
     }, error = function(e) FALSE)
 }
 

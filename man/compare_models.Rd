@@ -15,7 +15,7 @@ compare_models(scores, by = "engine")
 A tibble with average scores per group, sorted by MAE.
 }
 \description{
-Summarises and ranks engines across horizons based on forecast
+Summarizes and ranks engines across horizons based on forecast
 accuracy scores.
 }
 \examples{

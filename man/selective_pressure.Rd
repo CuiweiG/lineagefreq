@@ -10,9 +10,10 @@ selective_pressure(fit, method = c("mean", "variance"))
 \item{fit}{An \code{lfq_fit} object from \code{\link{fit_model}}.}
 
 \item{method}{Aggregation method: \code{"mean"} (default) for
-the frequency-weighted mean growth rate, or \code{"variance"}
-for the frequency-weighted variance of growth rates (higher
-variance indicates stronger selection).}
+the frequency-weighted mean growth rate \eqn{\bar{\delta}(t)},
+which is measured relative to the pivot lineage of the fit, or
+\code{"variance"} for the frequency-weighted variance of growth
+rates \eqn{V(t)}, which does not depend on the pivot.}
 }
 \value{
 A tibble with columns:
@@ -21,38 +22,54 @@ A tibble with columns:
 \item{pressure}{Selective pressure value.}
 \item{dominant_lineage}{Lineage with highest frequency.}
 \item{dominant_freq}{Frequency of dominant lineage.}
+\item{pivot}{Pivot (reference) lineage of the fit. With
+\code{method = "mean"}, \code{pressure} is relative to this
+lineage.}
 }
 }
 \description{
-Computes a population-level selective pressure metric from
-genomic surveillance data alone, without requiring case counts
-or epidemiological data. The metric quantifies how rapidly the
-variant landscape is shifting and serves as an early warning
-signal for epidemic growth that is robust to case underreporting.
+Summarizes the growth rates of a fitted model over the lineages
+circulating on each date, weighted by their fitted frequencies.
+The summaries are computed from genomic surveillance data alone,
+without case counts or other epidemiological data.
 }
 \details{
-The approach follows the framework of Figgins and Bedford (2025),
-where selective pressure is defined as the variance-weighted mean
-growth rate across circulating lineages:
-\deqn{S(t) = \sum_v p_v(t) \cdot \delta_v}
-This represents the expected rate at which the population-average
-fitness is increasing, measured entirely from sequence data.
+With \eqn{p_v(t)} the fitted frequency and \eqn{\delta_v} the
+growth rate of lineage \eqn{v}, the two summaries are
+\deqn{\bar{\delta}(t) = \sum_v p_v(t) \, \delta_v, \qquad
+  V(t) = \sum_v p_v(t) \, (\delta_v - \bar{\delta}(t))^2 .}
+Selective pressure as a summary of variant frequency dynamics is
+discussed by Figgins and Bedford (2025).
 
-When \code{method = "mean"}, the metric is positive when fitter-
-than-average lineages are increasing in frequency, indicating
-population-level adaptation. A sustained positive value precedes
-epidemic growth because it means the effective reproduction number
-of the average circulating virus is increasing.
+The growth rates of a fit are differences from its pivot lineage,
+whose growth rate is 0 (see \code{\link{fit_model}}). With
+\code{method = "mean"} the result is therefore the mean growth
+rate of the circulating lineages relative to the pivot. It is
+positive on a date when the frequency lies mostly with lineages
+that grow faster than the pivot, and negative when it lies mostly
+with slower ones. Fitting the same data with another pivot
+\eqn{r'} subtracts the constant \eqn{\delta_{r'}} from the whole
+series, so the sign and the level of the series describe the
+choice of reference, not the epidemic. Compare series only
+between fits with the same pivot, which the \code{pivot} column
+records. The change of the series between two dates does not
+depend on the pivot.
 
-When \code{method = "variance"}, the metric captures the
-heterogeneity of fitness across co-circulating lineages. High
-variance indicates strong directional selection; low variance
-indicates near-neutral drift.
+With \code{method = "variance"} the result is the same for every
+pivot. It measures how much the growth rates of co-circulating
+lineages differ: it is large while lineages with different growth
+rates share the frequency, and falls to zero as one lineage takes
+over. For a fit with constant growth rates it is also the rate at
+which the mean changes, \eqn{d\bar{\delta}/dt = V(t)} with
+\eqn{t} in units of \code{time_scale} days, so the mean never
+decreases over time.
 
-This metric requires only genomic surveillance data. It does not
-require case counts, hospitalisations, or wastewater data, making
-it applicable in settings where epidemiological reporting is
-incomplete or delayed.
+Both summaries concern the fitness of lineages relative to each
+other. Whether the number of infections grows depends in addition
+on the absolute growth rate of the reference, which lineage
+frequencies do not determine. The summaries need no case counts,
+hospitalizations or wastewater data, which makes them usable
+where epidemiological reporting is incomplete or delayed.
 }
 \examples{
 \donttest{
@@ -62,6 +79,9 @@ sim <- simulate_dynamics(n_lineages = 4,
 fit <- fit_model(sim, engine = "mlr")
 sp <- selective_pressure(fit)
 sp
+
+# The variance does not depend on the pivot of the fit
+selective_pressure(fit, method = "variance")
 }
 
 }

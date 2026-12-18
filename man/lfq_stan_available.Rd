@@ -11,7 +11,8 @@ Logical scalar.
 }
 \description{
 Returns \code{TRUE} if 'CmdStanR' and 'CmdStan' are installed.
-Bayesian engines require this.
+Bayesian engines require this. The check gives no warning when they
+cannot be found.
 }
 \examples{
 lfq_stan_available()

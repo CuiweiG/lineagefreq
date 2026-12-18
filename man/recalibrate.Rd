@@ -38,7 +38,7 @@ that requires no distributional assumptions.
 
 \strong{Platt scaling:} Fits a logistic regression of the form
 \eqn{P(\text{covered}) = \text{logit}^{-1}(a \cdot z + b)}
-where \eqn{z} is the standardised residual, and uses the fitted
+where \eqn{z} is the standardized residual, and uses the fitted
 model to adjust prediction interval widths.
 
 Both methods require a backtest object with sufficient data to

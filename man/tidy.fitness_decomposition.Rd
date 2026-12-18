@@ -4,7 +4,7 @@
 \alias{tidy.fitness_decomposition}
 \title{Tidy a fitness decomposition}
 \usage{
-tidy.fitness_decomposition(x, ...)
+\method{tidy}{fitness_decomposition}(x, ...)
 }
 \arguments{
 \item{x}{A \code{fitness_decomposition} object.}
@@ -15,5 +15,11 @@ tidy.fitness_decomposition(x, ...)
 A tibble with the decomposition results.
 }
 \description{
-Tidy a fitness decomposition
+Returns the decomposition table of a \code{fitness_decomposition}
+object.
+}
+\details{
+This is a method for the \code{\link[generics]{tidy}} generic,
+which lineagefreq re-exports. The function can also be called by
+its full name, \code{tidy.fitness_decomposition(x)}.
 }
