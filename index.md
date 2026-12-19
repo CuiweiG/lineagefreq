@@ -7,14 +7,14 @@ Surveillance Counts*
 replacement in U.S. CDC surveillance, October 2023 to March
 2024](reference/figures/jn1_dynamics.png)
 
-lineagefreq provides a unified pipeline for modelling pathogen lineage
+lineagefreq provides a unified pipeline for modeling pathogen lineage
 frequencies from genomic surveillance counts. The package implements
 multinomial logistic regression and alternative estimation engines,
 probabilistic forecasting with configurable prediction horizons, and
 integrated calibration diagnostics based on probability integral
 transform (PIT) histograms and distribution-free conformal prediction
 intervals. Additional modules support immune-aware fitness decomposition
-and information-theoretic surveillance optimisation.
+and information-theoretic surveillance optimization.
 
 ## Installation
 
@@ -28,10 +28,10 @@ install.packages("lineagefreq")
 pak::pak("CuiweiG/lineagefreq")
 ```
 
-**Note:** The current CRAN release (v0.2.0) provides core modelling,
+**Note:** The current CRAN release (v0.2.0) provides core modeling,
 forecasting, and backtesting functionality. The development version on
 GitHub (v0.6.0) adds calibration diagnostics, conformal prediction,
-immune-aware fitness decomposition, and surveillance optimisation.
+immune-aware fitness decomposition, and surveillance optimization.
 
 ## Quick example
 
@@ -55,8 +55,8 @@ autoplot(fc)
 
 Figures below use **real U.S. CDC surveillance data**
 ([data.cdc.gov/jr58-6ysp](https://data.cdc.gov/Laboratory-Surveillance/SARS-CoV-2-Variant-Proportions/jr58-6ysp),
-public domain). Two independent epidemic waves illustrate model
-behaviour across distinct replacement settings.
+public domain). Two independent epidemic waves illustrate model behavior
+across distinct replacement settings.
 
 Data accessed 2026-03-28. Lineages below 5% peak frequency collapsed to
 “Other.” Reproducible scripts: `data-raw/prepare_cdc_data.R` and
@@ -69,7 +69,7 @@ replacement trajectory from \<1% to \>80%.
 
 ![](reference/figures/jn1_dynamics.png)
 
-**BA.1 to BA.2 period (Dec 2021 – Jun 2022):** A well-characterised
+**BA.1 to BA.2 period (Dec 2021 – Jun 2022):** A well-characterized
 Omicron replacement wave with four sequential subvariant sweeps.
 
 ![](reference/figures/ba2_dynamics.png)
@@ -134,7 +134,13 @@ data from WHO FluNet.
 **Model fitting** -
 [`fit_model()`](https://cuiweig.github.io/lineagefreq/reference/fit_model.md)
 with engines `"mlr"`, `"hier_mlr"`, `"piantham"`, `"fga"`, `"garw"`
-(Bayesian engines require [CmdStan](https://mc-stan.org/cmdstanr/))
+(Bayesian engines require [CmdStan](https://mc-stan.org/cmdstanr/)) -
+The MLR coefficients, standard errors and log-likelihood are tested
+against
+[`nnet::multinom()`](https://rdrr.io/pkg/nnet/man/multinom.html). -
+`fit_model(ci_method = "quasi")` multiplies the MLR covariance matrix by
+the Pearson dispersion estimate when it is above 1; this is a variance
+inflation factor, not an overdispersed likelihood.
 
 **Inference** - Growth advantage in four scales: growth rate, relative
 Rt, selection coefficient, doubling time
@@ -144,7 +150,7 @@ simulation and configurable sampling noise
 
 **Evaluation** - Rolling-origin backtesting via
 [`backtest()`](https://cuiweig.github.io/lineagefreq/reference/backtest.md)
-with standardised scoring (MAE, RMSE, coverage, WIS) via
+with standardized scoring (MAE, RMSE, coverage, WIS) via
 [`score_forecasts()`](https://cuiweig.github.io/lineagefreq/reference/score_forecasts.md)
 
 **Prediction calibration** *(v0.3.0+)* -
@@ -165,12 +171,14 @@ model-based data -
 partition growth advantage into intrinsic transmissibility vs immune
 escape -
 [`fit_dms_prior()`](https://cuiweig.github.io/lineagefreq/reference/fit_dms_prior.md):
-penalised MLR with Deep Mutational Scanning escape scores for
+penalized MLR with Deep Mutational Scanning escape scores for
 early-emergence detection -
 [`selective_pressure()`](https://cuiweig.github.io/lineagefreq/reference/selective_pressure.md):
-genomics-only early warning signal
+frequency-weighted mean and variance of the fitted growth rates over
+time; the mean is relative to the pivot lineage, the variance does not
+depend on it
 
-**Surveillance optimisation** *(v0.5.0+)* -
+**Surveillance optimization** *(v0.5.0+)* -
 [`surveillance_value()`](https://cuiweig.github.io/lineagefreq/reference/surveillance_value.md):
 Expected Value of Information for sequencing -
 [`adaptive_design()`](https://cuiweig.github.io/lineagefreq/reference/adaptive_design.md):
@@ -191,13 +199,15 @@ minimum sample size for detection -
 [`filter_sparse()`](https://cuiweig.github.io/lineagefreq/reference/filter_sparse.md):
 preprocessing
 
-**Visualisation** -
+**Visualization** -
 [`autoplot()`](https://ggplot2.tidyverse.org/reference/autoplot.html)
 methods for fits, forecasts, and backtest summaries - Colorblind-safe
 palettes
 
-**Interoperability** - broom-compatible: `tidy()`, `glance()`,
-`augment()` -
+**Interoperability** - broom-compatible:
+[`tidy()`](https://generics.r-lib.org/reference/tidy.html),
+[`glance()`](https://generics.r-lib.org/reference/glance.html),
+[`augment()`](https://generics.r-lib.org/reference/augment.html) -
 [`as_lfq_data()`](https://cuiweig.github.io/lineagefreq/reference/as_lfq_data.md)
 generic for extensible data import -
 [`read_lineage_counts()`](https://cuiweig.github.io/lineagefreq/reference/read_lineage_counts.md)

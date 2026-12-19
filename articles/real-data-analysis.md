@@ -77,9 +77,9 @@ fit
 #> Growth rates (per 7-day unit):
 #>   ↓ HK.3: -0.1464
 #>   ↓ HV.1: -0.1483
-#>   ↑ JN.1: 0.01312
-#>   ↑ KP.2: 0.2016
-#>   ↑ KP.3: 0.3202
+#>   ↑ JN.1: 0.01313
+#>   ↑ KP.2: 0.2017
+#>   ↑ KP.3: 0.3204
 #> 
 #> AIC: 3e+05; BIC: 3e+05
 ```
@@ -201,7 +201,7 @@ sessionInfo()
 #> [13] ggplot2_4.0.5      R6_2.6.1           labeling_0.4.3     generics_0.1.4    
 #> [17] knitr_1.52         MASS_7.3-66        tibble_3.3.1       desc_1.4.3        
 #> [21] bslib_0.12.0       pillar_1.11.1      RColorBrewer_1.1-3 rlang_1.3.0       
-#> [25] utf8_1.2.6         cachem_1.1.0       xfun_0.63          fs_2.1.0          
+#> [25] utf8_1.2.6         cachem_1.1.0       xfun_0.64          fs_2.1.0          
 #> [29] sass_0.5.0         S7_1.0.1           otel_0.3.0         cli_3.6.6         
 #> [33] pkgdown_2.2.1      withr_3.0.3        magrittr_2.0.5     digest_0.6.39     
 #> [37] grid_4.6.2         lifecycle_1.0.5    vctrs_0.7.4        evaluate_1.0.5    

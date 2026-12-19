@@ -58,11 +58,18 @@ A `calibration_report` object (S3 class) with components:
 - ks_test:
 
   List with `statistic` and `p_value` from the Kolmogorov-Smirnov test
-  for uniformity.
+  for uniformity, and `ties`, the number of PIT values that repeat an
+  earlier one. When `ties` is positive the p-value is the asymptotic one
+  and only approximate.
 
 - n:
 
   Integer; number of forecast-observation pairs used.
+
+- n_excluded:
+
+  Integer; number of pairs left out because no PIT value is defined for
+  them: the prediction interval has zero width or a value is missing.
 
 ## Details
 
@@ -75,6 +82,12 @@ approximates), the PIT is computed as \\\Phi((y - \hat{y}) /
 \hat{\sigma})\\ where \\\hat{y}\\ is the predicted median,
 \\\hat{\sigma}\\ is derived from the prediction interval width, and
 \\\Phi\\ is the standard normal CDF.
+
+A pair whose prediction interval has zero width, as for a lineage
+forecast at frequency zero, has no spread, so no PIT value is defined;
+such pairs, and pairs with a missing value, are left out and counted in
+`n_excluded`. When PIT values are tied, the Kolmogorov-Smirnov p-value
+comes from the asymptotic distribution and is approximate.
 
 The reliability diagram plots observed coverage against nominal coverage
 at levels 10 through 90 percent. Perfect calibration lies on the
@@ -104,12 +117,12 @@ sim <- simulate_dynamics(n_lineages = 3,
 bt <- backtest(sim, engines = "mlr",
   horizons = c(7, 14), min_train = 42)
 cal <- calibrate(bt)
-#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
 cal
 #> 
 #> ── Calibration report 
 #> 75 forecast-observation pairs
 #> KS test for PIT uniformity: D = 0.2542, p = 0.000123
+#> The p-value is approximate (24 tied PIT values).
 #> Mean absolute calibration error: 0.263
 # }
 ```

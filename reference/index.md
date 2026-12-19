@@ -99,7 +99,7 @@ Decompose growth advantage into transmissibility and immune escape
   : Plot fitness decomposition
 - [`plot(`*`<immune_landscape>`*`)`](https://cuiweig.github.io/lineagefreq/reference/plot.immune_landscape.md)
   : Plot population immunity landscape
-- [`tidy.fitness_decomposition()`](https://cuiweig.github.io/lineagefreq/reference/tidy.fitness_decomposition.md)
+- [`tidy(`*`<fitness_decomposition>`*`)`](https://cuiweig.github.io/lineagefreq/reference/tidy.fitness_decomposition.md)
   : Tidy a fitness decomposition
 
 ## Surveillance Optimization
@@ -156,14 +156,14 @@ Standard R model interface
 - [`print(`*`<lfq_fit>`*`)`](https://cuiweig.github.io/lineagefreq/reference/print.lfq_fit.md)
   : Print a lineage frequency model
 - [`summary(`*`<lfq_fit>`*`)`](https://cuiweig.github.io/lineagefreq/reference/summary.lfq_fit.md)
-  : Summarise a lineage frequency model
+  : Summarize a lineage frequency model
 - [`coef(`*`<lfq_fit>`*`)`](https://cuiweig.github.io/lineagefreq/reference/coef.lfq_fit.md)
   : Extract coefficients from a lineage frequency model
-- [`tidy.lfq_fit()`](https://cuiweig.github.io/lineagefreq/reference/tidy.lfq_fit.md)
+- [`tidy(`*`<lfq_fit>`*`)`](https://cuiweig.github.io/lineagefreq/reference/tidy.lfq_fit.md)
   : Tidy an lfq_fit object
-- [`glance.lfq_fit()`](https://cuiweig.github.io/lineagefreq/reference/glance.lfq_fit.md)
+- [`glance(`*`<lfq_fit>`*`)`](https://cuiweig.github.io/lineagefreq/reference/glance.lfq_fit.md)
   : Glance at an lfq_fit object
-- [`augment.lfq_fit()`](https://cuiweig.github.io/lineagefreq/reference/augment.lfq_fit.md)
+- [`augment(`*`<lfq_fit>`*`)`](https://cuiweig.github.io/lineagefreq/reference/augment.lfq_fit.md)
   : Augment data with fitted values from an lfq_fit object
 
 ## Utilities

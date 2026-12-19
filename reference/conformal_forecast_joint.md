@@ -91,8 +91,10 @@ distance in the isometric log-ratio (ILR) transformed space, which
 respects the geometry of the simplex (Aitchison, 1986).
 
 The prediction region is the set of all compositions within Aitchison
-distance \\r\\ of the point forecast, where \\r\\ is the
-\\(1-\alpha)(1+1/n)\\ quantile of calibration distances. Marginal
+distance \\r\\ of the point forecast, where \\r\\ is the \\k\\-th
+smallest of the \\n\\ calibration distances, with \\k = \lceil
+(1-\alpha)(n+1) \rceil\\ (the largest distance when \\k\\ exceeds \\n\\,
+which is smaller than split conformal prediction asks for). Marginal
 intervals are obtained by projecting this region onto each coordinate
 axis, then intersecting with \\\[0, 1\]\\.
 

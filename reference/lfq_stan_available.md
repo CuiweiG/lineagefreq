@@ -1,7 +1,8 @@
 # Check if 'CmdStan' backend is available
 
 Returns `TRUE` if 'CmdStanR' and 'CmdStan' are installed. Bayesian
-engines require this.
+engines require this. The check gives no warning when they cannot be
+found.
 
 ## Usage
 

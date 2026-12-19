@@ -3,7 +3,7 @@
 Produces a multi-panel display combining calibration diagnostics,
 detection power, estimation quality, and current variant landscape into
 a single figure suitable for weekly surveillance reports. Designed for
-programme managers rather than statisticians.
+program managers rather than statisticians.
 
 ## Usage
 

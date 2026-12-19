@@ -73,9 +73,10 @@ lineages.
   computes 95% intervals, so these match the nominal level only when
   `alpha` is 0.05.
 
-- Split conformal: `predicted` plus or minus the quantile of the
-  absolute calibration errors at level \\\min(1, \lceil (1 -
-  \alpha)(n + 1) \rceil / n)\\, clipped to \\\[0, 1\]\\.
+- Split conformal: `predicted` plus or minus the \\k\\-th smallest of
+  the \\n\\ absolute calibration errors, with \\k = \lceil
+  (1-\alpha)(n+1) \rceil\\ (the largest error when \\k\\ exceeds \\n\\),
+  clipped to \\\[0, 1\]\\.
 
 - CAPS: `predicted` plus or minus `r_base * psi_K` from `caps`, clipped
   to \\\[0, 1\]\\.
@@ -112,7 +113,7 @@ fit <- fit_model(x, engine = "mlr")
 set.seed(1)
 caps <- caps_forecast(fit, x, horizons = 14, origins = 2)
 #> [CAPS] Running internal backtest for calibration...
-#> [CAPS] Variance ratios: h=14d R=5.84
+#> [CAPS] Variance ratios: h=14d R=5.88
 #> [CAPS] Dimension correction psi(4) = 0.6204
 bt <- backtest(x, engines = "mlr", horizons = 14, origins = 2)
 # caps is calibrated on x too, so the CAPS columns are in-sample (see Details).
@@ -120,7 +121,7 @@ evaluate_caps(caps, bt)
 #> # A tibble: 1 × 12
 #>   horizon R_hat para_cov para_width para_winkler conf_cov conf_width
 #>     <dbl> <dbl>    <dbl>      <dbl>        <dbl>    <dbl>      <dbl>
-#> 1      14  5.84        1      0.127        0.127        1     0.0808
+#> 1      14  5.88        1      0.124        0.124    0.938     0.0627
 #> # ℹ 5 more variables: conf_winkler <dbl>, caps_cov <dbl>, caps_width <dbl>,
 #> #   caps_winkler <dbl>, n_test <int>
 ```

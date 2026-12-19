@@ -44,8 +44,10 @@ lfq_data(
 - total:
 
   \<[`tidy-select`](https://dplyr.tidyverse.org/reference/dplyr_tidy_select.html)\>
-  Optional column of total sequences per date-location. If `NULL`,
-  computed as the sum of `count` per group.
+  Optional column of total sequences per date-location. It must hold one
+  value per date (and location), not missing and not smaller than the
+  sum of `count` there. If `NULL`, computed as the sum of `count` per
+  group.
 
 - location:
 
@@ -89,7 +91,8 @@ An `lfq_data` object (a tibble subclass) with standardized columns:
 
   Location, if provided (character).
 
-All original columns are preserved.
+All other columns of `data` are kept, the `total` column included. The
+one exception arises when duplicate rows are aggregated (see Details).
 
 ## Details
 
@@ -110,6 +113,18 @@ Performs the following validation and processing:
 7.  Flags time points below `min_total` as unreliable.
 
 8.  Sorts by date ascending, then lineage alphabetically.
+
+Rows with the same lineage, date and location are duplicates. Their
+counts are added. Another column is kept if it has a single value within
+every set of duplicates; a column whose values differ within a set
+cannot be reduced to one row and is dropped, and the warning names it.
+
+A `total` column is not added up over duplicates. The call fails if it
+has a missing value, if it takes more than one value on a date (within a
+location), or if it is smaller than the sum of the counts on that date,
+which would give frequencies that add up to more than 1. The error names
+the dates concerned. A missing total is not replaced by the sum of the
+counts.
 
 ## Examples
 

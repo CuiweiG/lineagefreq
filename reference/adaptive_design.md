@@ -2,7 +2,7 @@
 
 Reallocates sequencing resources across regions in real time, directing
 effort toward strata where uncertainty reduction has the highest
-decision value. Unlike static Neyman allocation (which optimises for a
+decision value. Unlike static Neyman allocation (which optimizes for a
 single time point), this function adapts to evolving variant dynamics
 across multiple surveillance rounds.
 
@@ -42,7 +42,7 @@ adaptive_design(
 
 - target_lineage:
 
-  Character; lineage to optimise detection for. Default `NULL` optimises
+  Character; lineage to optimize detection for. Default `NULL` optimizes
   for overall frequency estimation.
 
 - exploration:

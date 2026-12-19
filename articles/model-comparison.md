@@ -69,8 +69,9 @@ growth_advantage(fit_pian, type = "relative_Rt",
 
 ## Comparing fit statistics
 
-`glance()` returns a one-row summary for each model. Since Piantham is a
-wrapper around MLR, the log-likelihood and AIC are identical.
+[`glance()`](https://generics.r-lib.org/reference/glance.html) returns a
+one-row summary for each model. Since Piantham is a wrapper around MLR,
+the log-likelihood and AIC are identical.
 
 ``` r
 
@@ -78,12 +79,13 @@ dplyr::bind_rows(
   glance.lfq_fit(fit_mlr),
   glance.lfq_fit(fit_pian)
 )
-#> # A tibble: 2 × 10
+#> # A tibble: 2 × 14
 #>   engine   n_lineages n_timepoints   nobs    df   logLik     AIC     BIC pivot
 #>   <chr>         <int>        <int>  <int> <int>    <dbl>   <dbl>   <dbl> <chr>
 #> 1 mlr               5           40 461424     8 -465911. 931838. 931852. BA.1 
 #> 2 piantham          5           40 461424     8 -465911. 931838. 931852. BA.1 
-#> # ℹ 1 more variable: convergence <int>
+#> # ℹ 5 more variables: convergence <int>, ci_method <chr>, dispersion <dbl>,
+#> #   df.residual <int>, vcov_scale <dbl>
 ```
 
 ## Backtesting
@@ -102,12 +104,10 @@ bt <- backtest(x,
   min_train = 56,
   generation_time = 5
 )
-#> Backtesting ■■■■                               9% | ETA: 11s
-#> Backtesting ■■■■■■■■■■                        30% | ETA: 10s
-#> Backtesting ■■■■■■■■■■■■■■■                   47% | ETA:  8s
-#> Backtesting ■■■■■■■■■■■■■■■■■■■■              63% | ETA:  6s
-#> Backtesting ■■■■■■■■■■■■■■■■■■■■■■■■■         80% | ETA:  3s
-#> Backtesting ■■■■■■■■■■■■■■■■■■■■■■■■■■■■■     92% | ETA:  1s
+#> Backtesting ■■■■■                             13% | ETA:  6s
+#> Backtesting ■■■■■■■■                          23% | ETA:  6s
+#> Backtesting ■■■■■■■■■■■■■■■■■■                55% | ETA:  4s
+#> Backtesting ■■■■■■■■■■■■■■■■■■■■■■■■■■        83% | ETA:  2s
 #> Backtesting ■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■  100% | ETA:  0s
 bt
 #> 
@@ -119,16 +119,16 @@ bt
 #> # A tibble: 900 × 9
 #>    origin_date target_date horizon engine lineage predicted lower upper observed
 #>  * <date>      <date>        <int> <chr>  <chr>       <dbl> <dbl> <dbl>    <dbl>
-#>  1 2022-03-05  2022-03-12        7 mlr    BA.1         0.44 0.35  0.54  0.439   
-#>  2 2022-03-05  2022-03-12        7 mlr    BA.2         0.18 0.11  0.26  0.172   
-#>  3 2022-03-05  2022-03-12        7 mlr    BA.4/5       0    0     0.02  0.00577 
-#>  4 2022-03-05  2022-03-12        7 mlr    BQ.1         0    0     0.01  0.000406
-#>  5 2022-03-05  2022-03-12        7 mlr    Other        0.37 0.275 0.47  0.382   
-#>  6 2022-03-05  2022-03-19       14 mlr    BA.1         0.4  0.3   0.49  0.399   
-#>  7 2022-03-05  2022-03-19       14 mlr    BA.2         0.2  0.13  0.285 0.199   
-#>  8 2022-03-05  2022-03-19       14 mlr    BA.4/5       0    0     0.03  0.00799 
-#>  9 2022-03-05  2022-03-19       14 mlr    BQ.1         0    0     0.01  0.000543
-#> 10 2022-03-05  2022-03-19       14 mlr    Other        0.39 0.3   0.49  0.394   
+#>  1 2022-03-05  2022-03-12        7 mlr    BA.1        0.44   0.34 0.535 0.439   
+#>  2 2022-03-05  2022-03-12        7 mlr    BA.2        0.18   0.11 0.26  0.172   
+#>  3 2022-03-05  2022-03-12        7 mlr    BA.4/5      0      0    0.02  0.00577 
+#>  4 2022-03-05  2022-03-12        7 mlr    BQ.1        0      0    0.01  0.000406
+#>  5 2022-03-05  2022-03-12        7 mlr    Other       0.37   0.27 0.47  0.382   
+#>  6 2022-03-05  2022-03-19       14 mlr    BA.1        0.39   0.3  0.49  0.399   
+#>  7 2022-03-05  2022-03-19       14 mlr    BA.2        0.205  0.13 0.29  0.199   
+#>  8 2022-03-05  2022-03-19       14 mlr    BA.4/5      0      0    0.02  0.00799 
+#>  9 2022-03-05  2022-03-19       14 mlr    BQ.1        0      0    0.01  0.000543
+#> 10 2022-03-05  2022-03-19       14 mlr    Other       0.39   0.3  0.49  0.394   
 #> # ℹ 890 more rows
 ```
 
@@ -145,18 +145,18 @@ sc
 #> # A tibble: 12 × 4
 #>    engine   horizon metric     value
 #>    <chr>      <int> <chr>      <dbl>
-#>  1 mlr            7 mae      0.00413
+#>  1 mlr            7 mae      0.00426
 #>  2 mlr            7 coverage 1      
-#>  3 mlr           14 mae      0.00424
+#>  3 mlr           14 mae      0.00432
 #>  4 mlr           14 coverage 1      
-#>  5 mlr           21 mae      0.00419
+#>  5 mlr           21 mae      0.00408
 #>  6 mlr           21 coverage 1      
-#>  7 piantham       7 mae      0.00468
+#>  7 piantham       7 mae      0.00439
 #>  8 piantham       7 coverage 0.994  
-#>  9 piantham      14 mae      0.00416
+#>  9 piantham      14 mae      0.00474
 #> 10 piantham      14 coverage 1      
-#> 11 piantham      21 mae      0.00441
-#> 12 piantham      21 coverage 1
+#> 11 piantham      21 mae      0.00427
+#> 12 piantham      21 coverage 0.993
 ```
 
 ## Model ranking
@@ -170,12 +170,12 @@ compare_models(sc, by = c("engine", "horizon"))
 #> # A tibble: 6 × 4
 #>   engine   horizon     mae coverage
 #>   <chr>      <int>   <dbl>    <dbl>
-#> 1 mlr            7 0.00413    1    
-#> 2 piantham      14 0.00416    1    
-#> 3 mlr           21 0.00419    1    
-#> 4 mlr           14 0.00424    1    
-#> 5 piantham      21 0.00441    1    
-#> 6 piantham       7 0.00468    0.994
+#> 1 mlr           21 0.00408    1    
+#> 2 mlr            7 0.00426    1    
+#> 3 piantham      21 0.00427    0.993
+#> 4 mlr           14 0.00432    1    
+#> 5 piantham       7 0.00439    0.994
+#> 6 piantham      14 0.00474    1
 ```
 
 ## Visualization

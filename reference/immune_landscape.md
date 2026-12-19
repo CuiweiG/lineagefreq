@@ -84,7 +84,7 @@ gaps but introduce model dependence.
 
 `immune_landscape()` accepts any of these as input. The critical
 requirement is that immunity is expressed on a 0–1 scale representing
-the proportion of the population with neutralising protection against
+the proportion of the population with neutralizing protection against
 each lineage at each time point.
 
 ## See also

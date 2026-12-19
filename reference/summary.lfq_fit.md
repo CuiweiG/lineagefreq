@@ -1,6 +1,6 @@
-# Summarise a lineage frequency model
+# Summarize a lineage frequency model
 
-Summarise a lineage frequency model
+Summarize a lineage frequency model
 
 ## Usage
 
@@ -42,6 +42,8 @@ summary(fit)
 #> Log-lik:      -4721 
 #> AIC:          9450 
 #> BIC:          9453 
+#> Dispersion:   1.082 (Pearson, 26 residual df)
+#> Intervals:    wald (covariance not scaled) 
 #> 
 #> Growth rates (per 7 days):
 #> # A tibble: 3 × 6

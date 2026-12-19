@@ -33,7 +33,7 @@ fit <- fit_model(sim, engine = "mlr")
 print(fit)
 #> Lineage frequency model (mlr)
 #> 3 lineages, 15 time points
-#> Date range: 2026-12-17 to 2027-03-25
+#> Date range: 2026-12-19 to 2027-03-27
 #> Pivot: "KP.3"
 #> 
 #> Growth rates (per 7-day unit):

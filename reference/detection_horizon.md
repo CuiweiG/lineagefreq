@@ -57,7 +57,7 @@ probability exceeds the confidence threshold, or `NA` if not reached.
 
 ## Details
 
-At each period \\t\\, the variant prevalence is modelled as logistic
+At each period \\t\\, the variant prevalence is modeled as logistic
 growth: \\p(t) = p_0 \cdot r^t / (1 - p_0 + p_0 \cdot r^t)\\ where \\r\\
 is the per-period growth rate. The probability of detecting at least
 \\k\\ sequences in \\n\\ draws at prevalence \\p\\ is \\1 -

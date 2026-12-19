@@ -51,6 +51,8 @@ summary(fit)
 #> Log-lik:      -455671 
 #> AIC:          911355 
 #> BIC:          911365 
+#> Dispersion:   2.126 (Pearson, 114 residual df)
+#> Intervals:    wald (covariance not scaled) 
 #> 
 #> Growth rates (per 7 days):
 #> # A tibble: 4 × 6
@@ -145,16 +147,17 @@ tidy.lfq_fit(fit)
 #>   <chr>   <chr>          <dbl>     <dbl>    <dbl>     <dbl>
 #> 1 BA.2    intercept     -2.97   0.0109     -2.99     -2.95 
 #> 2 BA.2    growth_rate    0.228  0.000750    0.226     0.229
-#> 3 BA.4/5  intercept     -7.88   0.0238     -7.93     -7.83 
+#> 3 BA.4/5  intercept     -7.88   0.0238     -7.92     -7.83 
 #> 4 BA.4/5  growth_rate    0.395  0.00103     0.393     0.397
 #> 5 Other   intercept     -1.53   0.00823    -1.55     -1.52 
 #> 6 Other   growth_rate    0.153  0.000677    0.152     0.154
 glance.lfq_fit(fit)
-#> # A tibble: 1 × 10
+#> # A tibble: 1 × 14
 #>   engine n_lineages n_timepoints   nobs    df   logLik     AIC     BIC pivot
 #>   <chr>       <int>        <int>  <int> <int>    <dbl>   <dbl>   <dbl> <chr>
 #> 1 mlr             4           40 461424     6 -455671. 911355. 911365. BA.1 
-#> # ℹ 1 more variable: convergence <int>
+#> # ℹ 5 more variables: convergence <int>, ci_method <chr>, dispersion <dbl>,
+#> #   df.residual <int>, vcov_scale <dbl>
 ```
 
 ## Summary

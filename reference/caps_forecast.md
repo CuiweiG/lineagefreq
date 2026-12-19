@@ -121,9 +121,10 @@ on `data` with the engine of `fit` and `min_train = 42`. The backtest
 errors (predicted minus observed frequency) at that horizon are pooled
 over origins and lineages, and the radius is built in three steps.
 
-1.  \\q(h)\\ is the empirical quantile of the \\n\\ absolute errors at
-    level \\\min(1, \lceil (1 - \alpha)(n + 1) \rceil / n)\\, as in
-    split conformal prediction.
+1.  \\q(h)\\ is the \\k\\-th smallest of the \\n\\ absolute errors, with
+    \\k = \lceil (1-\alpha)(n+1) \rceil\\, the order statistic of split
+    conformal prediction. When \\k\\ exceeds \\n\\ the largest error is
+    used, which is smaller than that rule asks for.
 
 2.  The variance ratio \\\hat{R}(h)\\ divides the variance implied by
     the 95% intervals of the backtest (their half-width over 1.96,
@@ -195,7 +196,7 @@ fit <- fit_model(x, engine = "mlr")
 set.seed(1)
 caps <- caps_forecast(fit, x, horizons = 14)
 #> [CAPS] Running internal backtest for calibration...
-#> [CAPS] Variance ratios: h=14d R=4.68
+#> [CAPS] Variance ratios: h=14d R=4.40
 #> [CAPS] Dimension correction psi(4) = 0.6204
 caps
 #> 
@@ -203,7 +204,7 @@ caps
 #> Method: caps | Alpha: 0.05 | K: 4 lineages
 #> Dimension correction psi(4) = 0.6204
 #> 
-#> h=14d: R_hat=4.682, r_base=0.0373, gamma=0, strategy=variance-ratio, n_cal=64
+#> h=14d: R_hat=4.398, r_base=0.0371, gamma=0, strategy=variance-ratio, n_cal=64
 #> 
 #> 8 forecast rows across 1 horizons
 caps$forecasts
@@ -211,12 +212,12 @@ caps$forecasts
 #>   horizon lineage   target_date predicted lower_param upper_param caps_lower
 #>     <int> <chr>     <date>          <dbl>       <dbl>       <dbl>      <dbl>
 #> 1      14 2a1b.1    2024-03-17       0.01        0           0.03     0     
-#> 2      14 2a1b.2a.1 2024-03-17       0.06        0.02        0.12     0.0369
+#> 2      14 2a1b.2a.1 2024-03-17       0.06        0.02        0.12     0.0370
 #> 3      14 2a1b.2a.2 2024-03-17       0.85        0.77        0.92     0.827 
-#> 4      14 Other     2024-03-17       0.07        0.03        0.13     0.0469
+#> 4      14 Other     2024-03-17       0.07        0.03        0.13     0.0470
 #> 5      14 2a1b.1    2024-03-24       0.01        0           0.03     0     
-#> 6      14 2a1b.2a.1 2024-03-24       0.06        0.02        0.11     0.0369
+#> 6      14 2a1b.2a.1 2024-03-24       0.06        0.02        0.11     0.0370
 #> 7      14 2a1b.2a.2 2024-03-24       0.87        0.8         0.93     0.847 
-#> 8      14 Other     2024-03-24       0.06        0.02        0.12     0.0369
+#> 8      14 Other     2024-03-24       0.06        0.02        0.12     0.0370
 #> # ℹ 3 more variables: caps_upper <dbl>, caps_radius <dbl>, caps_method <chr>
 ```

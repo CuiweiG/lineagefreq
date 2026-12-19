@@ -36,5 +36,5 @@ sim <- simulate_dynamics(n_lineages = 3,
 fit <- fit_model(sim)
 coef(fit)
 #>          A          B        ref 
-#>  0.1793367 -0.2340138  0.0000000 
+#>  0.1793334 -0.2340142  0.0000000 
 ```

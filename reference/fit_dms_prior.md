@@ -1,6 +1,6 @@
 # Fit model with Deep Mutational Scanning priors
 
-A penalised multinomial logistic regression engine that incorporates
+A penalized multinomial logistic regression engine that incorporates
 Deep Mutational Scanning (DMS) escape scores as informative priors on
 variant fitness. This is valuable for early-emergence scenarios where a
 new lineage has few observed sequences but laboratory-measured
@@ -28,7 +28,7 @@ fit_dms_prior(data, dms_scores, lambda = 1, pivot = NULL, ci_level = 0.95)
 
 - lambda:
 
-  Regularisation strength (penalty weight). Default 1.0. Larger values
+  Regularization strength (penalty weight). Default 1.0. Larger values
   pull estimates more strongly toward the DMS prior. At `lambda = 0`,
   the result is identical to the standard MLR engine.
 
@@ -47,13 +47,13 @@ An `lfq_fit` object compatible with all downstream functions
 
 ## Details
 
-The approach uses penalised maximum likelihood where the penalty is
+The approach uses penalized maximum likelihood where the penalty is
 proportional to the squared difference between the estimated growth rate
 and the DMS-derived prior. This implements an empirical Bayes shrinkage:
 with abundant data, the penalty has little effect; with sparse data,
 estimates are pulled toward the DMS prior.
 
-The penalised log-likelihood is: \$\$\ell\_{\text{pen}}(\alpha, \delta)
+The penalized log-likelihood is: \$\$\ell\_{\text{pen}}(\alpha, \delta)
 = \ell(\alpha, \delta) - \frac{\lambda}{2} \sum_v (\delta_v -
 \mu_v)^2\$\$ where \\\ell\\ is the standard multinomial log-likelihood,
 \\\delta_v\\ is the growth rate for lineage \\v\\, and \\\mu_v\\ is the

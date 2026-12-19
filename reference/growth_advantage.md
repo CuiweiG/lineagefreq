@@ -35,7 +35,8 @@ growth_advantage(
     `generation_time`.
 
   - `"doubling_time"`: days for frequency ratio vs pivot to double
-    (positive = growing) or halve (negative = declining).
+    (positive = growing) or halve (negative = declining). See Details
+    for the interval.
 
 - generation_time:
 
@@ -94,6 +95,35 @@ assumes:
 Confidence intervals for `"relative_Rt"` are computed in log-space (Wald
 intervals on log-Rt), which is more accurate than the linear delta
 method for ratios.
+
+The `"doubling_time"` is \\T = \log(2) / \delta\\ in days, with
+\\\delta\\ the growth rate per day (the `"growth_rate"` value divided by
+`time_scale`); it is negative (a halving time) for a declining lineage.
+Its interval is the image of the growth rate interval \\\[\delta_L,
+\delta_U\]\\:
+
+- If \\0 \< \delta_L\\, the interval is \\\[\log(2) / \delta_U, \log(2)
+  / \delta_L\]\\; if \\\delta_U \< 0\\ it is the same expression, with
+  both bounds negative.
+
+- If the growth rate interval contains zero, the corresponding set of
+  doubling times is not an interval: it is everything above \\\log(2) /
+  \delta_U\\ together with everything below \\\log(2) / \delta_L\\. The
+  part that contains the estimate is returned. For a positive estimate
+  this is `lower` \\= \log(2) / \delta_U\\ and `upper = Inf`; for a
+  negative estimate it is `lower = -Inf` and `upper` \\= \log(2) /
+  \delta_L\\.
+
+An infinite bound therefore means that the sign of growth is not
+determined at this confidence level. The part of the set that is not
+returned holds the times of opposite sign: halving times longer than
+\\\log(2) / \|\delta_L\|\\ when the estimate is positive, doubling times
+longer than \\\log(2) / \delta_U\\ when it is negative. A growth rate
+estimate of exactly zero is reported as `estimate = Inf` with the
+interval of a positive estimate. The pivot lineage has `Inf` in all
+three columns. A lineage whose growth rate estimate is missing has `NA`
+in all three columns, and one whose standard error is missing has `NA`
+bounds, as for the other types.
 
 ## References
 

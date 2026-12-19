@@ -78,21 +78,21 @@ score_forecasts(bt)
 #> # A tibble: 16 × 4
 #>    engine horizon metric         value
 #>    <chr>    <int> <chr>          <dbl>
-#>  1 mlr          7 mae          0.00690
-#>  2 mlr          7 rmse         0.00932
+#>  1 mlr          7 mae          0.00703
+#>  2 mlr          7 rmse         0.00942
 #>  3 mlr          7 coverage     1      
-#>  4 mlr          7 wis          0.00215
+#>  4 mlr          7 wis          0.00214
 #>  5 mlr          7 crps         0.00645
 #>  6 mlr          7 log_score   -3.10   
-#>  7 mlr          7 dss         -8.03   
-#>  8 mlr          7 calibration  0.0719 
+#>  7 mlr          7 dss         -8.04   
+#>  8 mlr          7 calibration  0.0708 
 #>  9 mlr         14 mae          0.00619
 #> 10 mlr         14 rmse         0.00805
 #> 11 mlr         14 coverage     1      
 #> 12 mlr         14 wis          0.00213
 #> 13 mlr         14 crps         0.00611
-#> 14 mlr         14 log_score   -3.13   
+#> 14 mlr         14 log_score   -3.12   
 #> 15 mlr         14 dss         -8.09   
-#> 16 mlr         14 calibration  0.0814 
+#> 16 mlr         14 calibration  0.0837 
 # }
 ```

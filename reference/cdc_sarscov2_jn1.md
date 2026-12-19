@@ -1,8 +1,9 @@
 # CDC SARS-CoV-2 variant proportions: JN.1 emergence (US, 2023-2024)
 
-Real surveillance data from the CDC's national genomic surveillance
-program covering the emergence and dominance of the SARS-CoV-2 JN.1
-lineage in the United States, October 2023 through June 2024.
+Variant proportions from the CDC's national genomic surveillance program
+covering the emergence and dominance of the SARS-CoV-2 JN.1 lineage in
+the United States, October 2023 through June 2024, with sequence counts
+reconstructed from the proportions.
 
 ## Usage
 
@@ -12,24 +13,28 @@ cdc_sarscov2_jn1
 
 ## Format
 
-A data frame with 171 rows and 4 columns:
+A data frame with 171 rows and 4 columns: 9 lineage groups on 19 dates,
+14 days apart, from 2023-10-14 to 2024-06-22.
 
 - date:
 
-  Biweek ending date (Date).
+  End of the two-week period (Date; Saturdays).
 
 - lineage:
 
-  Lineage name (character): JN.1, XBB.1.5, EG.5.1, HV.1, HK.3, BA.2.86,
-  KP.2, KP.3, JN.1.11.1, Other.
+  Lineage group (character): JN.1, XBB.1.5, HV.1, HK.3, BA.2.86, KP.2,
+  KP.3, JN.1.11.1, Other. `Other` holds every lineage of the source
+  table outside the eight named groups.
 
 - count:
 
-  Approximate sequence count per biweek (integer).
+  Reconstructed sequence count (integer); the counts of a date add up to
+  8,000.
 
 - proportion:
 
-  CDC weighted proportion estimate (numeric).
+  Share of the lineage group on the date (numeric, rounded to six
+  decimals); the shares of a date add up to 1.
 
 ## Source
 
@@ -41,10 +46,18 @@ Public domain (U.S. Government Work, 17 USC 105).
 
 ## Details
 
-Derived from CDC's published weighted variant proportion estimates.
-Approximate biweekly sequence counts were reconstructed from proportions
-using a reference total of 8,000 sequences per period. The original
-proportions are retained in the `proportion` column.
+The source table holds weighted proportion estimates, not sequence
+counts. The national weighted estimates were summed within the lineage
+groups listed below, over all rows of the source table for a date, and
+divided by their total for that date; these shares are the `proportion`
+column. `count` is the share times a nominal total of 8,000, rounded,
+with the largest count of each date adjusted so that the counts of the
+date add up to exactly 8,000.
+
+Every date therefore has 8,000 sequences. This number was chosen for the
+reconstruction and is not the number of sequences behind the estimates.
+Standard errors and intervals of a model fitted to `count` follow from
+it, and say nothing about the precision of the CDC estimates.
 
 ## References
 

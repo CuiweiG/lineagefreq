@@ -47,7 +47,7 @@ distributional assumptions.
 
 **Platt scaling:** Fits a logistic regression of the form
 \\P(\text{covered}) = \text{logit}^{-1}(a \cdot z + b)\\ where \\z\\ is
-the standardised residual, and uses the fitted model to adjust
+the standardized residual, and uses the fitted model to adjust
 prediction interval widths.
 
 Both methods require a backtest object with sufficient data to estimate

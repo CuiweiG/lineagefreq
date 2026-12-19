@@ -46,7 +46,7 @@ A `joint_calibration_report` S3 object (list) with:
 
 ## Details
 
-The energy score is a multivariate proper scoring rule that generalises
+The energy score is a multivariate proper scoring rule that generalizes
 the CRPS (Gneiting & Raftery, 2007, Section 5). For a deterministic
 forecast \\f\\ and observation \\y\\: \$\$ES = \|\|f - y\|\|^2\$\$ where
 the norm is the Aitchison distance on the simplex.

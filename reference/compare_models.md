@@ -1,6 +1,6 @@
 # Compare model engines from backtest scores
 
-Summarises and ranks engines across horizons based on forecast accuracy
+Summarizes and ranks engines across horizons based on forecast accuracy
 scores.
 
 ## Usage
@@ -38,6 +38,6 @@ compare_models(sc)
 #> # A tibble: 1 × 9
 #>   engine     mae    rmse coverage     wis    crps log_score   dss calibration
 #>   <chr>    <dbl>   <dbl>    <dbl>   <dbl>   <dbl>     <dbl> <dbl>       <dbl>
-#> 1 mlr    0.00655 0.00868        1 0.00214 0.00628     -3.11 -8.06      0.0766
+#> 1 mlr    0.00661 0.00873        1 0.00214 0.00628     -3.11 -8.06      0.0772
 # }
 ```
