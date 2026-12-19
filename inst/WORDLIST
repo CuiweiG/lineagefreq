@@ -2,8 +2,10 @@ ACI
 AE
 Abousamra
 Aitchison
+BJ
 BQ
 Backtesting
+Bai
 Balabdaoui
 Bedford
 Biometrika
@@ -24,8 +26,10 @@ DMS
 DSS
 Dadonaite
 Dawid
+Denwood
 ECDC
 EG
+EHY
 EL
 EVOI
 FP
@@ -41,6 +45,10 @@ Isotonic
 JC
 JN
 KHD
+Kirkeby
+Lambrou
+Lau
+Liu
 Lyngse
 MLR
 MMWR
@@ -100,11 +108,13 @@ ggplot
 hier
 hospitalisations
 isotonic
+jtm
 lfq
 medRxiv
 minimising
 miscoverage
 mlr
+mmwr
 modelled
 modelling
 mpox
@@ -133,6 +143,7 @@ subvariant
 subvariants
 summarising
 survinger
+taac
 th
 tibble
 tidyverse
