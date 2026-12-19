@@ -2,7 +2,9 @@ url: https://cuiweig.github.io/lineagefreq/
 
 template:
   bootstrap: 5
-  bootswatch: cosmo
+  light-switch: true
+  bslib:
+    primary: "#AA5D18"
 
 reference:
   - title: "Data"

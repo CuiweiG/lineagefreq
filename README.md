@@ -1,4 +1,4 @@
-# lineagefreq
+# lineagefreq <img src="man/figures/logo.png" align="right" height="139" alt="" />
 
 *Lineage Frequency Dynamics and Growth-Advantage Estimation from Genomic Surveillance Counts*
 
