@@ -104,10 +104,12 @@ bt <- backtest(x,
   min_train = 56,
   generation_time = 5
 )
-#> Backtesting ■■■■■                             13% | ETA:  6s
-#> Backtesting ■■■■■■■■                          23% | ETA:  6s
-#> Backtesting ■■■■■■■■■■■■■■■■■■                55% | ETA:  4s
-#> Backtesting ■■■■■■■■■■■■■■■■■■■■■■■■■■        83% | ETA:  2s
+#> Backtesting ■■■■                               9% | ETA: 11s
+#> Backtesting ■■■■                              10% | ETA: 11s
+#> Backtesting ■■■■■■■■■■■                       33% | ETA:  9s
+#> Backtesting ■■■■■■■■■■■■■■■■■                 53% | ETA:  6s
+#> Backtesting ■■■■■■■■■■■■■■■■■■■■■■            72% | ETA:  4s
+#> Backtesting ■■■■■■■■■■■■■■■■■■■■■■■■■■■       88% | ETA:  2s
 #> Backtesting ■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■  100% | ETA:  0s
 bt
 #> 
@@ -145,17 +147,17 @@ sc
 #> # A tibble: 12 × 4
 #>    engine   horizon metric     value
 #>    <chr>      <int> <chr>      <dbl>
-#>  1 mlr            7 mae      0.00426
+#>  1 mlr            7 mae      0.00431
 #>  2 mlr            7 coverage 1      
-#>  3 mlr           14 mae      0.00432
+#>  3 mlr           14 mae      0.00427
 #>  4 mlr           14 coverage 1      
-#>  5 mlr           21 mae      0.00408
+#>  5 mlr           21 mae      0.00430
 #>  6 mlr           21 coverage 1      
-#>  7 piantham       7 mae      0.00439
+#>  7 piantham       7 mae      0.00443
 #>  8 piantham       7 coverage 0.994  
-#>  9 piantham      14 mae      0.00474
+#>  9 piantham      14 mae      0.00451
 #> 10 piantham      14 coverage 1      
-#> 11 piantham      21 mae      0.00427
+#> 11 piantham      21 mae      0.00419
 #> 12 piantham      21 coverage 0.993
 ```
 
@@ -170,12 +172,12 @@ compare_models(sc, by = c("engine", "horizon"))
 #> # A tibble: 6 × 4
 #>   engine   horizon     mae coverage
 #>   <chr>      <int>   <dbl>    <dbl>
-#> 1 mlr           21 0.00408    1    
-#> 2 mlr            7 0.00426    1    
-#> 3 piantham      21 0.00427    0.993
-#> 4 mlr           14 0.00432    1    
-#> 5 piantham       7 0.00439    0.994
-#> 6 piantham      14 0.00474    1
+#> 1 piantham      21 0.00419    0.993
+#> 2 mlr           14 0.00427    1    
+#> 3 mlr           21 0.00430    1    
+#> 4 mlr            7 0.00431    1    
+#> 5 piantham       7 0.00443    0.994
+#> 6 piantham      14 0.00451    1
 ```
 
 ## Visualization

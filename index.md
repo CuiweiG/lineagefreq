@@ -53,14 +53,20 @@ autoplot(fc)
 
 ## Real-data case studies
 
-Figures below use **real U.S. CDC surveillance data**
+Figures below use **real U.S. CDC surveillance data**, the CDC data set
+*SARS-CoV-2 Variant Proportions*
 ([data.cdc.gov/jr58-6ysp](https://data.cdc.gov/Laboratory-Surveillance/SARS-CoV-2-Variant-Proportions/jr58-6ysp),
-public domain). Two independent epidemic waves illustrate model behavior
+public domain; the surveillance behind it is described by Ma et
+al. 2024). Two independent epidemic waves illustrate model behavior
 across distinct replacement settings.
 
-Data accessed 2026-03-28. Lineages below 5% peak frequency collapsed to
-“Other.” Reproducible scripts: `data-raw/prepare_cdc_data.R` and
-`data-raw/prepare_ba2_data.R`.
+Data accessed 2026-03-28. `data-raw/prepare_cdc_data.R` and
+`data-raw/prepare_ba2_data.R` build the two data sets from CDC’s
+national weighted proportion estimates. Each script keeps a fixed list
+of lineages, groups the rest as “Other”, and turns the proportions of
+each period into approximate counts with a fixed total of 8,000
+sequences, so the counts are not CDC’s sequence counts. The code that
+drew the figures in this section is not in the repository.
 
 ### Variant replacement dynamics
 
@@ -76,13 +82,12 @@ Omicron replacement wave with four sequential subvariant sweeps.
 
 ### Growth advantage estimation
 
-Relative Rt estimates are consistent with published values: BA.2 = 1.34x
-vs BA.1 ([Lyngse et
-al. 2022](https://doi.org/10.1038/s41467-022-33498-0), published
-1.3–1.5x); KP.3 = 1.36x vs JN.1. Generation times: 3.2 days for Omicron
-BA.\* subvariants ([Du et
-al. 2022](https://doi.org/10.3201/eid2806.220158)); 5.0 days for JN/KP
-lineages.
+Relative Rt estimates: BA.2 = 1.34x vs BA.1; KP.3 = 1.36x vs JN.1. The
+generation times are assumed, not estimated: 3.2 days for the Omicron
+BA.\* subvariants and 5.0 days for the JN/KP lineages. For comparison, a
+pooled estimate of the Omicron serial interval is 3.1 days (95% CI
+2.9–3.2; Du et al. 2022), and in Danish households the secondary attack
+rate was 39% with BA.2 and 29% with BA.1 (Lyngse et al. 2022).
 
 ![](reference/figures/growth_advantage_comparison.png)
 
@@ -101,33 +106,6 @@ Rolling-origin out-of-sample evaluation on the BA.2 period:
 approximately 4% MAE at 2-week and 8% at 4-week horizon.
 
 ![](reference/figures/backtest_plot.png)
-
-## Validated on real data
-
-Rolling-origin evaluation across 7 datasets in 6 countries (5 European
-countries via ECDC + 2 US datasets via CDC):
-
-| Dataset     | 7d MAE | 14d MAE | 28d MAE |
-|-------------|--------|---------|---------|
-| Denmark     | 2.4 pp | 3.6 pp  | 3.8 pp  |
-| France      | 3.1 pp | 3.4 pp  | 3.5 pp  |
-| Germany     | 2.6 pp | 3.4 pp  | 3.9 pp  |
-| Netherlands | 3.3 pp | 3.6 pp  | 3.7 pp  |
-| Spain       | 3.3 pp | 3.3 pp  | 3.4 pp  |
-| US (BA.2)   | 1.3 pp | 5.7 pp  | 7.9 pp  |
-| US (JN.1)   | —      | 8.9 pp  | 9.9 pp  |
-
-*MAE in percentage points (pp). European data from ECDC (BA.2 period).
-US data from CDC (public domain). Point accuracy consistent with
-Abousamra, Figgins & Bedford (2024, PLOS Comp Bio).*
-
-### Fitness decomposition and multi-pathogen application
-
-Immune-aware fitness decomposition separates intrinsic transmissibility
-from immune escape. The same pipeline applies to influenza surveillance
-data from WHO FluNet.
-
-![](reference/figures/readme_fitness_influenza.png)
 
 ## Features
 
@@ -217,6 +195,25 @@ for CSV input
 
 Any pathogen with variant/lineage-resolved sequencing count data:
 SARS-CoV-2, influenza, RSV, mpox, and others.
+
+## References
+
+- Abousamra E, Figgins M, Bedford T (2024). Fitness models provide
+  accurate short-term forecasts of SARS-CoV-2 variant frequency. *PLOS
+  Computational Biology* 20(9):e1012443.
+  <doi:10.1371/journal.pcbi.1012443>
+- Du Z, Liu C, Wang L, Bai Y, Lau EHY, Wu P, Cowling BJ (2022). Shorter
+  serial intervals and incubation periods in SARS-CoV-2 variants than
+  the SARS-CoV-2 ancestral strain. *Journal of Travel Medicine*
+  29(6):taac052. <doi:10.1093/jtm/taac052>
+- Lyngse FP, Kirkeby CT, Denwood M, et al. (2022). Household
+  transmission of SARS-CoV-2 Omicron variant of concern subvariants BA.1
+  and BA.2 in Denmark. *Nature Communications* 13:5760.
+  <doi:10.1038/s41467-022-33498-0>
+- Ma KC, Castro J, Lambrou AS, et al. (2024). Genomic surveillance for
+  SARS-CoV-2 variants: circulation of Omicron XBB and JN.1 lineages -
+  United States, May 2023-September 2024. *MMWR Morbidity and Mortality
+  Weekly Report* 73(42):938-945. <doi:10.15585/mmwr.mm7342a1>
 
 ## Citation
 

@@ -103,8 +103,8 @@
 <div class="section level2">
 <h2 id="real-data-case-studies">Real-data case studies<a class="anchor" aria-label="anchor" href="#real-data-case-studies"></a>
 </h2>
-<p>Figures below use <strong>real U.S. CDC surveillance data</strong> (<a href="https://data.cdc.gov/Laboratory-Surveillance/SARS-CoV-2-Variant-Proportions/jr58-6ysp" class="external-link">data.cdc.gov/jr58-6ysp</a>, public domain). Two independent epidemic waves illustrate model behavior across distinct replacement settings.</p>
-<p>Data accessed 2026-03-28. Lineages below 5% peak frequency collapsed to “Other.” Reproducible scripts: <code>data-raw/prepare_cdc_data.R</code> and <code>data-raw/prepare_ba2_data.R</code>.</p>
+<p>Figures below use <strong>real U.S. CDC surveillance data</strong>, the CDC data set <em>SARS-CoV-2 Variant Proportions</em> (<a href="https://data.cdc.gov/Laboratory-Surveillance/SARS-CoV-2-Variant-Proportions/jr58-6ysp" class="external-link">data.cdc.gov/jr58-6ysp</a>, public domain; the surveillance behind it is described by Ma et al. 2024). Two independent epidemic waves illustrate model behavior across distinct replacement settings.</p>
+<p>Data accessed 2026-03-28. <code>data-raw/prepare_cdc_data.R</code> and <code>data-raw/prepare_ba2_data.R</code> build the two data sets from CDC’s national weighted proportion estimates. Each script keeps a fixed list of lineages, groups the rest as “Other”, and turns the proportions of each period into approximate counts with a fixed total of 8,000 sequences, so the counts are not CDC’s sequence counts. The code that drew the figures in this section is not in the repository.</p>
 <div class="section level3">
 <h3 id="variant-replacement-dynamics">Variant replacement dynamics<a class="anchor" aria-label="anchor" href="#variant-replacement-dynamics"></a>
 </h3>
@@ -116,7 +116,7 @@
 <div class="section level3">
 <h3 id="growth-advantage-estimation">Growth advantage estimation<a class="anchor" aria-label="anchor" href="#growth-advantage-estimation"></a>
 </h3>
-<p>Relative Rt estimates are consistent with published values: BA.2 = 1.34x vs BA.1 (<a href="https://doi.org/10.1038/s41467-022-33498-0" class="external-link">Lyngse et al. 2022</a>, published 1.3–1.5x); KP.3 = 1.36x vs JN.1. Generation times: 3.2 days for Omicron BA.* subvariants (<a href="https://doi.org/10.3201/eid2806.220158" class="external-link">Du et al. 2022</a>); 5.0 days for JN/KP lineages.</p>
+<p>Relative Rt estimates: BA.2 = 1.34x vs BA.1; KP.3 = 1.36x vs JN.1. The generation times are assumed, not estimated: 3.2 days for the Omicron BA.* subvariants and 5.0 days for the JN/KP lineages. For comparison, a pooled estimate of the Omicron serial interval is 3.1 days (95% CI 2.9–3.2; Du et al. 2022), and in Danish households the secondary attack rate was 39% with BA.2 and 29% with BA.1 (Lyngse et al. 2022).</p>
 <p><img src="reference/figures/growth_advantage_comparison.png"></p>
 </div>
 <div class="section level3">
@@ -130,70 +130,6 @@
 </h3>
 <p>Rolling-origin out-of-sample evaluation on the BA.2 period: approximately 4% MAE at 2-week and 8% at 4-week horizon.</p>
 <p><img src="reference/figures/backtest_plot.png"></p>
-</div>
-</div>
-<div class="section level2">
-<h2 id="validated-on-real-data">Validated on real data<a class="anchor" aria-label="anchor" href="#validated-on-real-data"></a>
-</h2>
-<p>Rolling-origin evaluation across 7 datasets in 6 countries (5 European countries via ECDC + 2 US datasets via CDC):</p>
-<table class="table">
-<thead><tr>
-<th>Dataset</th>
-<th>7d MAE</th>
-<th>14d MAE</th>
-<th>28d MAE</th>
-</tr></thead>
-<tbody>
-<tr>
-<td>Denmark</td>
-<td>2.4 pp</td>
-<td>3.6 pp</td>
-<td>3.8 pp</td>
-</tr>
-<tr>
-<td>France</td>
-<td>3.1 pp</td>
-<td>3.4 pp</td>
-<td>3.5 pp</td>
-</tr>
-<tr>
-<td>Germany</td>
-<td>2.6 pp</td>
-<td>3.4 pp</td>
-<td>3.9 pp</td>
-</tr>
-<tr>
-<td>Netherlands</td>
-<td>3.3 pp</td>
-<td>3.6 pp</td>
-<td>3.7 pp</td>
-</tr>
-<tr>
-<td>Spain</td>
-<td>3.3 pp</td>
-<td>3.3 pp</td>
-<td>3.4 pp</td>
-</tr>
-<tr>
-<td>US (BA.2)</td>
-<td>1.3 pp</td>
-<td>5.7 pp</td>
-<td>7.9 pp</td>
-</tr>
-<tr>
-<td>US (JN.1)</td>
-<td>—</td>
-<td>8.9 pp</td>
-<td>9.9 pp</td>
-</tr>
-</tbody>
-</table>
-<p><em>MAE in percentage points (pp). European data from ECDC (BA.2 period). US data from CDC (public domain). Point accuracy consistent with Abousamra, Figgins &amp; Bedford (2024, PLOS Comp Bio).</em></p>
-<div class="section level3">
-<h3 id="fitness-decomposition-and-multi-pathogen-application">Fitness decomposition and multi-pathogen application<a class="anchor" aria-label="anchor" href="#fitness-decomposition-and-multi-pathogen-application"></a>
-</h3>
-<p>Immune-aware fitness decomposition separates intrinsic transmissibility from immune escape. The same pipeline applies to influenza surveillance data from WHO FluNet.</p>
-<p><img src="reference/figures/readme_fitness_influenza.png"></p>
 </div>
 </div>
 <div class="section level2">
@@ -214,6 +150,20 @@
 <h2 id="supported-pathogens">Supported pathogens<a class="anchor" aria-label="anchor" href="#supported-pathogens"></a>
 </h2>
 <p>Any pathogen with variant/lineage-resolved sequencing count data: SARS-CoV-2, influenza, RSV, mpox, and others.</p>
+</div>
+<div class="section level2">
+<h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a>
+</h2>
+<ul>
+<li>Abousamra E, Figgins M, Bedford T (2024). Fitness models provide accurate short-term forecasts of SARS-CoV-2 variant frequency. <em>PLOS Computational Biology</em> 20(9):e1012443. <a href="doi:10.1371/journal.pcbi.1012443" class="uri">doi:10.1371/journal.pcbi.1012443</a>
+</li>
+<li>Du Z, Liu C, Wang L, Bai Y, Lau EHY, Wu P, Cowling BJ (2022). Shorter serial intervals and incubation periods in SARS-CoV-2 variants than the SARS-CoV-2 ancestral strain. <em>Journal of Travel Medicine</em> 29(6):taac052. <a href="doi:10.1093/jtm/taac052" class="uri">doi:10.1093/jtm/taac052</a>
+</li>
+<li>Lyngse FP, Kirkeby CT, Denwood M, et al. (2022). Household transmission of SARS-CoV-2 Omicron variant of concern subvariants BA.1 and BA.2 in Denmark. <em>Nature Communications</em> 13:5760. <a href="doi:10.1038/s41467-022-33498-0" class="uri">doi:10.1038/s41467-022-33498-0</a>
+</li>
+<li>Ma KC, Castro J, Lambrou AS, et al. (2024). Genomic surveillance for SARS-CoV-2 variants: circulation of Omicron XBB and JN.1 lineages - United States, May 2023-September 2024. <em>MMWR Morbidity and Mortality Weekly Report</em> 73(42):938-945. <a href="doi:10.15585/mmwr.mm7342a1" class="uri">doi:10.15585/mmwr.mm7342a1</a>
+</li>
+</ul>
 </div>
 <div class="section level2">
 <h2 id="citation">Citation<a class="anchor" aria-label="anchor" href="#citation"></a>
