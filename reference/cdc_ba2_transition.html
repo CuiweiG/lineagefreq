@@ -122,7 +122,7 @@ Omicron variant of concern subvariants BA.1 and BA.2 in Denmark.
 <span class="r-in"><span><span class="va">vd</span> <span class="op">&lt;-</span> <span class="fu"><a href="lfq_data.html">lfq_data</a></span><span class="op">(</span><span class="va">cdc_ba2_transition</span>,</span></span>
 <span class="r-in"><span>               date <span class="op">=</span> <span class="va">date</span>, lineage <span class="op">=</span> <span class="va">lineage</span>, count <span class="op">=</span> <span class="va">count</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="fit_model.html">fit_model</a></span><span class="op">(</span><span class="va">vd</span>, engine <span class="op">=</span> <span class="st">"mlr"</span>, pivot <span class="op">=</span> <span class="st">"BA.1"</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="co"># BA.2 Rt ~ 1.34 (consistent with published estimates)</span></span></span>
+<span class="r-in"><span><span class="co"># Relative Rt against BA.1, with an assumed generation time of 3.2 days</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="growth_advantage.html">growth_advantage</a></span><span class="op">(</span><span class="va">fit</span>, type <span class="op">=</span> <span class="st">"relative_Rt"</span>, generation_time <span class="op">=</span> <span class="fl">3.2</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 5 × 6</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   lineage   estimate lower upper type        pivot</span>

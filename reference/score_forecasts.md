@@ -86,13 +86,13 @@ score_forecasts(bt)
 #>  6 mlr          7 log_score   -3.10   
 #>  7 mlr          7 dss         -8.04   
 #>  8 mlr          7 calibration  0.0708 
-#>  9 mlr         14 mae          0.00633
-#> 10 mlr         14 rmse         0.00811
+#>  9 mlr         14 mae          0.00619
+#> 10 mlr         14 rmse         0.00805
 #> 11 mlr         14 coverage     1      
 #> 12 mlr         14 wis          0.00213
-#> 13 mlr         14 crps         0.00613
+#> 13 mlr         14 crps         0.00611
 #> 14 mlr         14 log_score   -3.12   
 #> 15 mlr         14 dss         -8.09   
-#> 16 mlr         14 calibration  0.0825 
+#> 16 mlr         14 calibration  0.0837 
 # }
 ```

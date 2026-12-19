@@ -196,7 +196,7 @@ fit <- fit_model(x, engine = "mlr")
 set.seed(1)
 caps <- caps_forecast(fit, x, horizons = 14)
 #> [CAPS] Running internal backtest for calibration...
-#> [CAPS] Variance ratios: h=14d R=4.43
+#> [CAPS] Variance ratios: h=14d R=4.40
 #> [CAPS] Dimension correction psi(4) = 0.6204
 caps
 #> 
@@ -204,7 +204,7 @@ caps
 #> Method: caps | Alpha: 0.05 | K: 4 lineages
 #> Dimension correction psi(4) = 0.6204
 #> 
-#> h=14d: R_hat=4.433, r_base=0.0371, gamma=0, strategy=variance-ratio, n_cal=64
+#> h=14d: R_hat=4.398, r_base=0.0371, gamma=0, strategy=variance-ratio, n_cal=64
 #> 
 #> 8 forecast rows across 1 horizons
 caps$forecasts

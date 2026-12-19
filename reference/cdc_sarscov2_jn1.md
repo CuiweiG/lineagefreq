@@ -61,8 +61,9 @@ it, and say nothing about the precision of the CDC estimates.
 
 ## References
 
-Ma KC, et al. (2024). Genomic Surveillance for SARS-CoV-2 Variants.
-*MMWR*, 73(42):941–948.
+Ma KC, et al. (2024). Genomic Surveillance for SARS-CoV-2 Variants:
+Circulation of Omicron XBB and JN.1 Lineages - United States, May
+2023-September 2024. *MMWR*, 73(42):938–945.
 [doi:10.15585/mmwr.mm7342a1](https://doi.org/10.15585/mmwr.mm7342a1)
 
 ## Examples

@@ -123,6 +123,6 @@ cal
 #> 75 forecast-observation pairs
 #> KS test for PIT uniformity: D = 0.2542, p = 0.000123
 #> The p-value is approximate (24 tied PIT values).
-#> Mean absolute calibration error: 0.2615
+#> Mean absolute calibration error: 0.263
 # }
 ```
