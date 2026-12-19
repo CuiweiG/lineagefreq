@@ -58,7 +58,7 @@ data(cdc_ba2_transition)
 vd <- lfq_data(cdc_ba2_transition,
                date = date, lineage = lineage, count = count)
 fit <- fit_model(vd, engine = "mlr", pivot = "BA.1")
-# BA.2 Rt ~ 1.34 (consistent with published estimates)
+# Relative Rt against BA.1, with an assumed generation time of 3.2 days
 growth_advantage(fit, type = "relative_Rt", generation_time = 3.2)
 }
 \references{

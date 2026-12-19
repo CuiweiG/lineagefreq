@@ -3,7 +3,7 @@
 # Source: CDC COVID Data Tracker (data.cdc.gov)
 # License: Public Domain (U.S. Government Work, 17 USC 105)
 # Period: US national, Dec 2021 - Jun 2022
-# Reference: Lyngse et al. (2022) Lancet Infect Dis
+# Reference: Lyngse et al. (2022) Nat Commun 13:5760
 # ============================================================
 
 d <- read.csv("SARS-CoV-2_Variant_Proportions.csv",

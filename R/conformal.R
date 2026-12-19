@@ -519,10 +519,17 @@ conformal_forecast <- function(fit, data,
 #' (whole range) if alpha_t <= 0 or there are no scores, `-Inf` (empty
 #' interval) if alpha_t >= 1.
 #'
+#' alpha_t is a sum of multiples of gamma, so a level within 1e-9 of 0
+#' or 1 is taken to be that bound. Without the tolerance a level that is
+#' 0 in exact arithmetic can come out just above or just below 0
+#' depending on the order of the additions, which differs between
+#' platforms, and the interval would then be the whole range on one
+#' platform and finite on another.
+#'
 #' @noRd
 .aci_radius <- function(scores, alpha_t) {
-  if (alpha_t >= 1) return(-Inf)
-  if (alpha_t <= 0) return(Inf)
+  if (alpha_t >= 1 - 1e-9) return(-Inf)
+  if (alpha_t <= 1e-9) return(Inf)
   n <- length(scores)
   if (n == 0L) return(Inf)
   # alpha_t is a sum of multiples of gamma; the tolerance keeps its

@@ -94,8 +94,10 @@
 #' Public domain (U.S. Government Work, 17 USC 105).
 #'
 #' @references
-#' Ma KC, et al. (2024). Genomic Surveillance for SARS-CoV-2 Variants.
-#' \emph{MMWR}, 73(42):941--948. \doi{10.15585/mmwr.mm7342a1}
+#' Ma KC, et al. (2024). Genomic Surveillance for SARS-CoV-2 Variants:
+#' Circulation of Omicron XBB and JN.1 Lineages - United States, May
+#' 2023-September 2024. \emph{MMWR}, 73(42):938--945.
+#' \doi{10.15585/mmwr.mm7342a1}
 #'
 #' @examples
 #' data(cdc_sarscov2_jn1)
@@ -162,6 +164,6 @@
 #' vd <- lfq_data(cdc_ba2_transition,
 #'                date = date, lineage = lineage, count = count)
 #' fit <- fit_model(vd, engine = "mlr", pivot = "BA.1")
-#' # BA.2 Rt ~ 1.34 (consistent with published estimates)
+#' # Relative Rt against BA.1, with an assumed generation time of 3.2 days
 #' growth_advantage(fit, type = "relative_Rt", generation_time = 3.2)
 "cdc_ba2_transition"

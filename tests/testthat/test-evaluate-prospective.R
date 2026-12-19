@@ -196,10 +196,13 @@ ep_recompute <- function(res, min_cal) {
     k <- min(ceiling(round((1 - alpha) * (n + 1), 9)), n)
     out$radius_static[i] <- sort(score[known])[k]
 
+    # The level here is summed in one go and in the package step by
+    # step, so a level of 0 or 1 can differ in its last bits between
+    # the two; both treat a level within 1e-9 of a bound as the bound.
     a_t <- out$alpha_aci[i]
-    rad <- if (a_t >= 1) {
+    rad <- if (a_t >= 1 - 1e-9) {
       -Inf
-    } else if (a_t <= 0 || !any(own)) {
+    } else if (a_t <= 1e-9 || !any(own)) {
       Inf
     } else {
       # Smallest score with at least the share 1 - a_t of the scores

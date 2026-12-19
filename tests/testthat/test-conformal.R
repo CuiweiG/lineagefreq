@@ -103,8 +103,8 @@ test_that("conformal ACI method works", {
 # a sum of multiples of gamma, so a fraction that equals 1 - level up
 # to rounding counts as reaching it.
 aci_radius_by_hand <- function(score, level) {
-  if (level >= 1) return(-Inf)
-  if (level <= 0 || length(score) == 0L) return(Inf)
+  if (level >= 1 - 1e-9) return(-Inf)
+  if (level <= 1e-9 || length(score) == 0L) return(Inf)
   sorted <- sort(score)
   share  <- seq_along(sorted) / length(sorted)
   sorted[which(share >= 1 - level - 1e-9)[1]]
@@ -182,6 +182,14 @@ test_that("ACI update matches a sequence worked out by hand", {
   # floating point: the 6th smallest score, 6 / 20 being 0.3.
   expect_equal(.aci_radius((20:1) / 100, 0.2 + 0.1 + 0.1 + 0.1 + 0.1 + 0.1),
                0.06)
+
+  # Levels that are 0 or 1 in exact arithmetic but miss them by a
+  # rounding error, of either sign: the result must not depend on the
+  # sign, which can differ between platforms.
+  expect_identical(.aci_radius(s, 0.1 + 0.2 - 0.3), Inf)
+  expect_identical(.aci_radius(s, 0.3 - 0.2 - 0.1), Inf)
+  expect_identical(.aci_radius(s, 0.7 + 0.1 + 0.1 + 0.1), -Inf)
+  expect_identical(.aci_radius(s, 1.3 - 0.2 - 0.1), -Inf)
 })
 
 test_that("ACI keeps the miss frequency within the Gibbs-Candes bound", {

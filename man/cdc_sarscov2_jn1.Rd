@@ -59,7 +59,9 @@ fit <- fit_model(vd, engine = "mlr")
 growth_advantage(fit, type = "relative_Rt", generation_time = 5)
 }
 \references{
-Ma KC, et al. (2024). Genomic Surveillance for SARS-CoV-2 Variants.
-\emph{MMWR}, 73(42):941--948. \doi{10.15585/mmwr.mm7342a1}
+Ma KC, et al. (2024). Genomic Surveillance for SARS-CoV-2 Variants:
+Circulation of Omicron XBB and JN.1 Lineages - United States, May
+2023-September 2024. \emph{MMWR}, 73(42):938--945.
+\doi{10.15585/mmwr.mm7342a1}
 }
 \keyword{datasets}
